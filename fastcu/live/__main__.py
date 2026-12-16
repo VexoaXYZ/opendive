@@ -163,6 +163,12 @@ def build_parser() -> argparse.ArgumentParser:
                          "(default: the word is complete and the model 90%% sure of it or it was unchanged for 320 ms), "
                          "early (90%% sure or unchanged 320 ms, also mid-word: faster, more revised words), safe "
                          "(slower, fewest revisions); or a rule like s4, c0.9|s4, s4+done (fastcu/live/voice.py)")
+    ap.add_argument("--asr", choices=("auto", "parakeet", "whisper", "earlybird"), default="auto",
+                    help="voice: speech recognizer backend: auto (parakeet / whisper on Windows GPU when installed, "
+                         "else earlybird), parakeet (NVIDIA Parakeet-TDT-0.6B-v2, fastest), whisper "
+                         "(faster-whisper large-v3-turbo, best for regional accents + name biasing), or earlybird")
+    ap.add_argument("--whisper-model", default=None,
+                    help="voice (--asr whisper): faster-whisper model name (default: large-v3-turbo; e.g. distil-large-v3)")
     ap.add_argument("--earlybird", default=None,
                     help="voice: Earlybird weights, a Hugging Face repo or a local folder (default "
                          "sahilmahendrakar/Earlybird-29M, downloaded once into the HF cache)")
@@ -564,11 +570,34 @@ def make_voice_source(a):
     else:
         V.MicInput.check()                  # before the model loads: fail fast without sounddevice
         audio = V.MicInput(device=a.mic_device, log=lambda s: print(s, file=sys.stderr))
-    rec = V.EarlybirdRecognizer(a.earlybird or V.DEFAULT_MODEL, threads=a.voice_threads)
+    asr = getattr(a, "asr", "auto")
+    if asr == "auto":
+        if a.earlybird is not None or getattr(V.EarlybirdRecognizer, "__module__", "") != V.__name__:
+            asr = "earlybird"
+        elif sys.platform == "win32":
+            import importlib.util as _iu
+            if _iu.find_spec("faster_whisper") is not None:
+                asr = "whisper"
+            elif _iu.find_spec("onnx_asr") is not None:
+                asr = "parakeet"
+            else:
+                asr = "earlybird"
+        else:
+            asr = "earlybird"
+    if asr == "whisper":
+        rec = V.FasterWhisperRecognizer(model=getattr(a, "whisper_model", None) or V.FasterWhisperRecognizer.DEFAULT_WHISPER)
+        rec_label = f"Whisper ({rec.model})"
+    elif asr == "parakeet":
+        rec = V.ParakeetRecognizer()
+        rec_label = f"Parakeet ({rec.model})"
+    else:
+        rec = V.EarlybirdRecognizer(a.earlybird or V.DEFAULT_MODEL, threads=a.voice_threads)
+        rec_label = "Earlybird"
     t = time_mod.perf_counter()
     rec.load()
     ms = rec.warm_up()
-    print(f"voice: Earlybird loaded in {time_mod.perf_counter() - t:.1f} s (warm-up {ms:.0f} ms per 80 ms step); commit "
+    unit = "per 80 ms step" if asr == "earlybird" else "per 1 s decode"
+    print(f"voice: {rec_label} loaded in {time_mod.perf_counter() - t:.1f} s (warm-up {ms:.0f} ms {unit}); commit "
           f"{a.commit or V.DEFAULT_COMMIT} ({rule.name}), end of speech after {a.eos_ms} ms; input "
           f"{a.voice_file or 'microphone ' + str(a.mic_device or '(default)')}", file=sys.stderr)
     src = V.VoiceSource(audio, rec, rule=rule, eos_ms=a.eos_ms, log=lambda s: print(s, file=sys.stderr))

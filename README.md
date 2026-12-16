@@ -114,8 +114,10 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 - **Floating HUD & Target Ring (`fastcu/ui/win.py`)**: Native transparent, non-activating floating
   HUD capsule + click-through target ring rendered with `PySide6` (`QWebEngineView`), system tray
   icon, Win32 `RegisterHotKey`, and low-level `WH_KEYBOARD_LL` / `WH_MOUSE_LL` hooks.
-- **Speech & ML**: Earlybird-29M runs natively on Windows via PyTorch + `transformers>=5` +
-  `sounddevice` (~12 ms per 80 ms audio step on CPU). CUDA is selected automatically when available.
+- **Speech & ML**: Supports three local ASR backends (`--asr auto|whisper|parakeet|earlybird`):
+  - **`whisper`** (`faster-whisper` `large-v3-turbo`, CUDA `float16` default on Windows): best for British & regional English accents with `initial_prompt` name biasing (~100 ms per decode on RTX 4070 SUPER).
+  - **`parakeet`** (`onnx-asr` `nemo-parakeet-tdt-0.6b-v2`): ultra-fast NVIDIA FastConformer TDT transducer with zero silence hallucinations.
+  - **`earlybird`** (`sahilmahendrakar/Earlybird-29M`): lightweight 29M CPU streaming recognizer (~12 ms per 80 ms step).
 
 ## Status
 

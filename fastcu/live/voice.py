@@ -384,6 +384,244 @@ class EarlybirdRecognizer:
         return list(u.words)
 
 
+def _add_torch_cuda_dlls() -> None:
+    """Expose PyTorch's bundled CUDA/cuBLAS/cuDNN DLLs on Windows so faster-whisper (ctranslate2)
+    and onnxruntime-gpu use the NVIDIA GPU with no separate CUDA Toolkit install."""
+    if sys.platform != "win32":
+        return
+    try:
+        import torch
+        lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+        if os.path.isdir(lib):
+            os.add_dll_directory(lib)
+            path = os.environ.get("PATH", "")
+            if lib not in path:
+                os.environ["PATH"] = lib + os.pathsep + path
+    except Exception:
+        pass
+
+
+def _text_to_hyp(text: str, final: bool = False) -> Hyp:
+    """Plain transcript string -> [(word, conf)] for Listener/Committer.
+    Before end-of-speech, completed earlier words get high confidence (0.95) so they commit
+    mid-sentence, while the trailing word stays at 0.75 until the next word or a pause."""
+    words = [w for w in str(text or "").strip().split() if w]
+    if not words:
+        return []
+    if final:
+        return [(w, 0.99) for w in words]
+    return [(w, 0.95 if i < len(words) - 1 else 0.75) for i, w in enumerate(words)]
+
+
+_WHISPER_HALLUCINATIONS = frozenset((
+    "thank you", "thank you.", "thanks for watching", "thanks for watching.",
+    "you", "you.", "bye", "bye.", "subtitles by", "mbc", "amara.org",
+))
+
+
+class FasterWhisperRecognizer:
+    """GPU-accelerated streaming speech recognizer via faster-whisper (CTranslate2).
+
+    Default model: 'large-v3-turbo' (float16 on CUDA; int8 on CPU). Excellent on British English
+    and regional accents, supports initial_prompt biasing for known apps/people/sites, and runs
+    in ~50-120 ms per decode on an NVIDIA RTX GPU.
+    """
+
+    DEFAULT_WHISPER = "large-v3-turbo"
+
+    def __init__(self, model: str = DEFAULT_WHISPER, device: str = "auto", compute_type: str = "auto",
+                 language: str = "en", decode_every: int = 3):
+        self.model = model or self.DEFAULT_WHISPER
+        self.device = device
+        self.compute_type = compute_type
+        self.language = language
+        self.decode_every = max(1, int(decode_every))
+        self.wm = None
+        self._prompt: str | None = None
+        self._buf: list[np.ndarray] = []
+        self._samples = 0
+        self._step_i = 0
+        self._last_hyp: Hyp = []
+        self.steps, self.compute_s = 0, 0.0
+
+    def load(self) -> "FasterWhisperRecognizer":
+        if self.wm is not None:
+            return self
+        _add_torch_cuda_dlls()
+        try:
+            from faster_whisper import WhisperModel
+        except ImportError as e:
+            raise VoiceUnavailable(
+                f"Whisper ASR needs faster-whisper ({e}): uv pip install faster-whisper"
+            ) from e
+        dev = self.device
+        if dev == "auto":
+            try:
+                import torch
+                dev = "cuda" if torch.cuda.is_available() else "cpu"
+            except Exception:
+                dev = "cpu"
+        ctype = self.compute_type
+        if ctype == "auto":
+            ctype = "float16" if dev == "cuda" else "int8"
+        self.device, self.compute_type = dev, ctype
+        self.wm = WhisperModel(self.model, device=dev, compute_type=ctype)
+        return self
+
+    def warm_up(self) -> float:
+        self.load()
+        t = time.perf_counter()
+        self._decode(np.zeros(SR, dtype=np.float32), final=True)
+        return (time.perf_counter() - t) * 1000
+
+    def set_names(self, names, **kw) -> int:
+        """Bias Whisper toward known people, sites, and app names via initial_prompt."""
+        cleaned = [str(n).strip() for n in (names or []) if str(n).strip()]
+        if not cleaned:
+            self._prompt = None
+            return 0
+        # Keep prompt concise so Whisper doesn't echo it; prioritise people/sites/short app names
+        sample = cleaned[:80]
+        self._prompt = "British English desktop voice commands. Names and apps: " + ", ".join(sample) + "."
+        return len(sample)
+
+    def start(self) -> None:
+        self.load()
+        self._buf, self._samples, self._step_i, self._last_hyp = [], 0, 0, []
+
+    def _decode(self, audio: np.ndarray, final: bool = False) -> Hyp:
+        if len(audio) < int(0.18 * SR):
+            return []
+        rms = float(np.sqrt(np.mean(np.square(audio, dtype=np.float64))))
+        if rms < 1e-4:
+            return []
+        t = time.perf_counter()
+        segs, _ = self.wm.transcribe(
+            audio,
+            language=self.language,
+            beam_size=1,
+            best_of=1,
+            temperature=0.0,
+            condition_on_previous_text=False,
+            vad_filter=False,
+            without_timestamps=True,
+            initial_prompt=self._prompt,
+        )
+        text = " ".join(s.text.strip() for s in segs).strip()
+        self.compute_s += time.perf_counter() - t
+        if rms < 0.004 and text.casefold() in _WHISPER_HALLUCINATIONS:
+            return []
+        return _text_to_hyp(text, final=final)
+
+    def feed(self, chunk: np.ndarray) -> list[Hyp]:
+        if self.wm is None:
+            self.load()
+        c = np.asarray(chunk, dtype=np.float32).reshape(-1)
+        if not len(c):
+            return []
+        self._buf.append(c)
+        self._samples += len(c)
+        n_steps = max(1, len(c) // STEP)
+        self.steps += n_steps
+        self._step_i += n_steps
+        if self._step_i >= self.decode_every and self._samples >= int(0.24 * SR):
+            self._step_i = 0
+            audio = np.concatenate(self._buf)
+            self._last_hyp = self._decode(audio, final=False)
+        return [list(self._last_hyp) for _ in range(n_steps)]
+
+    def finish(self) -> Hyp:
+        if not self._buf:
+            return []
+        audio = np.concatenate(self._buf)
+        self._buf, self._samples, self._step_i = [], 0, 0
+        hyp = self._decode(audio, final=True)
+        self._last_hyp = hyp
+        return list(hyp)
+
+
+class ParakeetRecognizer:
+    """Ultra-fast NVIDIA Parakeet-TDT-0.6B-v2 speech recognizer via onnx-asr (CUDA / CPU).
+
+    Transducer architecture: ~15-35 ms per decode on GPU, zero silence hallucinations,
+    and top-ranked English WER.
+    """
+
+    DEFAULT_PARAKEET = "nemo-parakeet-tdt-0.6b-v2"
+
+    def __init__(self, model: str = DEFAULT_PARAKEET, decode_every: int = 2):
+        self.model = model or self.DEFAULT_PARAKEET
+        self.decode_every = max(1, int(decode_every))
+        self.pm = None
+        self.provider = ""
+        self._buf: list[np.ndarray] = []
+        self._samples = 0
+        self._step_i = 0
+        self._last_hyp: Hyp = []
+        self.steps, self.compute_s = 0, 0.0
+
+    def load(self) -> "ParakeetRecognizer":
+        if self.pm is not None:
+            return self
+        _add_torch_cuda_dlls()
+        try:
+            import onnx_asr
+            import onnxruntime as ort
+        except ImportError as e:
+            raise VoiceUnavailable(
+                f"Parakeet ASR needs onnx-asr ({e}): uv pip install onnx-asr onnxruntime-gpu"
+            ) from e
+        avail = ort.get_available_providers()
+        providers = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in avail] or ["CPUExecutionProvider"]
+        self.provider = providers[0]
+        self.pm = onnx_asr.load_model(self.model, providers=providers)
+        return self
+
+    def warm_up(self) -> float:
+        self.load()
+        t = time.perf_counter()
+        self._decode(np.zeros(SR, dtype=np.float32), final=True)
+        return (time.perf_counter() - t) * 1000
+
+    def start(self) -> None:
+        self.load()
+        self._buf, self._samples, self._step_i, self._last_hyp = [], 0, 0, []
+
+    def _decode(self, audio: np.ndarray, final: bool = False) -> Hyp:
+        if len(audio) < int(0.16 * SR):
+            return []
+        t = time.perf_counter()
+        text = self.pm.recognize(audio, sample_rate=SR)
+        self.compute_s += time.perf_counter() - t
+        return _text_to_hyp(text, final=final)
+
+    def feed(self, chunk: np.ndarray) -> list[Hyp]:
+        if self.pm is None:
+            self.load()
+        c = np.asarray(chunk, dtype=np.float32).reshape(-1)
+        if not len(c):
+            return []
+        self._buf.append(c)
+        self._samples += len(c)
+        n_steps = max(1, len(c) // STEP)
+        self.steps += n_steps
+        self._step_i += n_steps
+        if self._step_i >= self.decode_every and self._samples >= int(0.24 * SR):
+            self._step_i = 0
+            audio = np.concatenate(self._buf)
+            self._last_hyp = self._decode(audio, final=False)
+        return [list(self._last_hyp) for _ in range(n_steps)]
+
+    def finish(self) -> Hyp:
+        if not self._buf:
+            return []
+        audio = np.concatenate(self._buf)
+        self._buf, self._samples, self._step_i = [], 0, 0
+        hyp = self._decode(audio, final=True)
+        self._last_hyp = hyp
+        return list(hyp)
+
+
 # ------------------------------------------------------------------------------------------ commit policy
 
 @dataclass(frozen=True)

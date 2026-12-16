@@ -30,5 +30,9 @@ numpy
 soundfile
 sounddevice
 
+# Faster / higher-accuracy GPU speech-to-text backends on Windows (optional, auto-used when installed)
+faster-whisper>=1.1; sys_platform == "win32"
+onnx-asr>=0.7; sys_platform == "win32"
+
 # tests
 pytest>=8.0

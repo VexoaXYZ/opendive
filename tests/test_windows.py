@@ -191,6 +191,53 @@ def test_zeroshot_scores_commands():
     assert small.score(ctx, "")["fixed"][NOT_YET] > 0
 
 
+def test_whisper_and_parakeet_streaming_adapters():
+    import numpy as np
+    from fastcu.live import voice as V
+
+    # Test _text_to_hyp confidence split (earlier words commit, trailing word holds until next/pause)
+    assert V._text_to_hyp("open spotify", final=False) == [("open", 0.95), ("spotify", 0.75)]
+    assert V._text_to_hyp("open spotify", final=True) == [("open", 0.99), ("spotify", 0.99)]
+
+    # Test FasterWhisperRecognizer streaming lifecycle with fake WhisperModel
+    class FakeSeg:
+        def __init__(self, text):
+            self.text = text
+
+    class FakeWM:
+        def __init__(self):
+            self.calls = 0
+
+        def transcribe(self, audio, **kw):
+            self.calls += 1
+            return ([FakeSeg("open notepad")] if self.calls > 1 else [FakeSeg("open")]), None
+
+    wrec = V.FasterWhisperRecognizer(decode_every=2)
+    wrec.wm = FakeWM()
+    assert wrec.set_names(["Spotify", "Notepad", "Siobhan"]) == 3
+    assert "British English" in (wrec._prompt or "") and "Siobhan" in (wrec._prompt or "")
+    wrec.start()
+    speech = np.full(V.STEP, 0.1, dtype=np.float32)
+    assert wrec.feed(speech) == [[]]                       # step 1: < 0.24s
+    assert wrec.feed(speech) == [[]]                       # step 2: < 0.24s
+    assert wrec.feed(speech) == [[("open", 0.75)]]         # step 3: 0.24s & _step_i>=2 -> decodes
+    assert wrec.finish() == [("open", 0.99), ("notepad", 0.99)]
+
+    # Test ParakeetRecognizer streaming lifecycle with fake onnx_asr model
+    class FakePM:
+        def recognize(self, audio, sample_rate=16000):
+            return "turn the volume down"
+
+    prec = V.ParakeetRecognizer(decode_every=1)
+    prec.pm = FakePM()
+    prec.start()
+    prec.feed(speech)
+    prec.feed(speech)
+    out = prec.feed(speech)
+    assert out == [[("turn", 0.95), ("the", 0.95), ("volume", 0.95), ("down", 0.75)]]
+    assert prec.finish() == [("turn", 0.99), ("the", 0.99), ("volume", 0.99), ("down", 0.99)]
+
+
 # ------------------------------------------------------------------ live Windows-only integration tests
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows-only live integration tests")

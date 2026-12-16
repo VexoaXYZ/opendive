@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon/opendive-icon-256.png" width="128" alt="OpenDive icon: a cream bird diving, on charcoal"></p>
+
 <h1 align="center">OpenDive</h1>
 
 <p align="center"><b>Talk to your Mac. It acts while you're still talking.</b><br>

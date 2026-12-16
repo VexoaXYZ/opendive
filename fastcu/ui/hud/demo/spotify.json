@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "name": "spotify",
+ "short": "Mid-sentence",
+ "title": "Acts mid-sentence, on the computer",
+ "blurb": "“open spotify and play some music”: Spotify opens at the word “spotify”, while the rest is still being said; the music starts at the end. The capsule only shows the words.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "open spotify and play some music"
+ ],
+ "duration": 6.559,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "open", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "spotify", "revised": false},
+  {"v": 1, "type": "action", "t": 1.503, "id": 1, "candidate": "app:Spotify", "kind": "app", "tier": "look", "label": "Open Spotify", "past": "Opened Spotify", "would": "Would open Spotify", "app": "Spotify", "rect": null, "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "rule:app", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.503, "action": 1, "word_to_action_ms": 3.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.503, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 2.283, "action": 1, "status": "done", "label": "Opened Spotify", "why": "", "reason": "", "ms": 480.0},
+  {"v": 1, "type": "state", "t": 2.283, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "word", "t": 2.583, "i": 2, "text": "and", "revised": false},
+  {"v": 1, "type": "step", "t": 2.943, "step": 1, "app": "Spotify", "candidates": 51, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 2.946, "i": 3, "text": "play", "revised": false},
+  {"v": 1, "type": "word", "t": 2.949, "i": 4, "text": "some", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "music", "revised": false},
+  {"v": 1, "type": "state", "t": 3.103, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 3.369, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 3.369, "id": 2, "candidate": "sys:play_pause", "kind": "system", "tier": "change", "label": "Play or pause media", "past": "Play or pause media", "would": "Would play or pause media", "app": "Spotify", "rect": null, "words": [2, 3, 4, 5], "trigger": 5, "own": true, "end_signal": null, "who": "2b:act", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 3.369, "action": 2, "word_to_action_ms": 269.0, "own": true},
+  {"v": 1, "type": "state", "t": 3.369, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 3.659, "action": 2, "status": "done", "label": "Play or pause media", "why": "", "reason": "", "ms": 250.0},
+  {"v": 1, "type": "state", "t": 3.659, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 3.959, "phase": "end", "utterance": "open spotify and play some music", "stopped": false},
+  {"v": 1, "type": "state", "t": 5.559, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 open           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 spotify        -> app:Spotify  (rule:app)  [gate closed, ACTED ON ITS OWN]  small 3 ms",
+  "  [done] open -a /Applications/Spotify.app [front app is 'Spotify']  (480 ms)",
+  "  [screen] Spotify: 51 candidates (capture 170 ms, encode 190 ms)",
+  "   1 and            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 play           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 some           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 music          -> sys:play_pause  (2b:act)  [gate open, 2B: sys:play_pause, ACTED ON ITS OWN]  small 3 ms  big 266 ms",
+  "  [done] Play or pause media (media: play)  (250 ms)"
+ ]
+}

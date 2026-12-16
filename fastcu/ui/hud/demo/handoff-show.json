@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "name": "handoff-show",
+ "short": "Online: Show me",
+ "title": "Online hand-off in Show me (scripted model)",
+ "blurb": "In Show me the online model's first action is pointed at and nothing is done.",
+ "mode": "show",
+ "wps": 2.5,
+ "lines": [
+  "clean up the screenshots in this folder"
+ ],
+ "duration": 9.266,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "Scripted: the online model here is a fake client answering with fixed turns (no request is made); the agent loop, its gates and the HUD are real.",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "show", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "handoff_mode", "t": 0.0, "mode": "online", "available": true, "label": "claude-opus-5-5 · Anthropic API", "why": ""},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "clean", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "up", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "screenshots", "revised": false},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "in", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "this", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 4.0, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "handed_off", "prev": "listening"},
+  {"v": 1, "type": "handoff", "t": 4.266, "text": "clean up the screenshots in this folder", "connected": true, "route": "online", "note": ""},
+  {"v": 1, "type": "agent", "t": 4.266, "phase": "start", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "state", "t": 4.266, "state": "thinking", "prev": "handed_off"},
+  {"v": 1, "type": "agent", "t": 6.666, "phase": "plan", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "I'll search this folder for screenshots, select them all and move them to the Trash.", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "action", "t": 6.666, "id": 1, "candidate": "agent:1", "kind": "agent", "tier": null, "label": "Click in Finder", "past": "Clicked in Finder", "would": "Would click in Finder", "app": "Finder", "rect": [897.0, 79.0, 28.0, 28.0], "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "show"},
+  {"v": 1, "type": "state", "t": 6.666, "state": "acting", "prev": "thinking"},
+  {"v": 1, "type": "result", "t": 6.666, "action": 1, "status": "dry_run", "label": "Would click in Finder", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 6.666, "state": "thinking", "prev": "acting"},
+  {"v": 1, "type": "agent", "t": 6.666, "phase": "end", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "Nothing was done. Act lets it run", "status": "shown", "steps": 1, "calls": 1, "input_tokens": 2400, "output_tokens": 90},
+  {"v": 1, "type": "state", "t": 6.666, "state": "handed_off", "prev": "thinking"},
+  {"v": 1, "type": "command", "t": 6.666, "phase": "end", "utterance": "clean up the screenshots in this folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 6.666, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 8.266, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 clean          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 up             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 screenshots    -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 in             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   6 this           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> @handoff  (2b:end) [end_of_speech, for 'clean up the screenshots in this folder']  [gate closed, 2B: wait, @handoff at the end signal (end_of_speech)]  big 266 ms",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] to the online agent (claude-opus-5-5 · Anthropic API; Show me): 'clean up the screenshots in this folder'",
+  "  [online] claude-opus-5-5 · Anthropic API: Show me (plan and first action only)",
+  "  [online] plan: I'll search this folder for screenshots, select them all and move them to the Trash.",
+  "  [online] shown: Nothing was done. Act lets it run  (1 step, 1 model call, tokens in 2400 / out 90)"
+ ]
+}

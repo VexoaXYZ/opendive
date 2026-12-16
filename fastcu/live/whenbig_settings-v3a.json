@@ -1,0 +1,99 @@
+{
+ "_about": "whenbig live settings for the model pair 'v3a', written by scripts/whenbig_live_settings.py --pair v3a; do not edit by hand. All values FITTED ON THE DEV SPLIT of data/train/pilot-v3 (split_seed 13), none on real-v1.",
+ "eagerness_budget": {
+  "careful": 0.01,
+  "balanced": 0.02,
+  "eager": 0.03
+ },
+ "eagerness_meaning": "budget = wrong own fires allowed per candidate step on dev (fastcu.whenbig.fit_tau)",
+ "small_model": "runs/rc-v3-bienc-s13",
+ "adapter": "results/v3-train/v3a/run/best",
+ "gates": {
+  "95": {
+   "recall": 0.95,
+   "theta": 5.153695106506348,
+   "theta_source": "fastcu.whenbig.fit_theta on data/train/pilot-v3 dev (results/v3-train/v3a/small/bienc-rc-v3-bienc-s13-dev.decisions.jsonl)",
+   "dev_recall": 0.9500831946755408,
+   "dev_passed_per_command": 2.253279515640767,
+   "tau": {
+    "careful": 6.028495079198691,
+    "balanced": 4.579786959150943,
+    "eager": 3.7853341191247596
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 3%"
+   }
+  },
+  "98": {
+   "recall": 0.98,
+   "theta": 8.279635429382324,
+   "theta_source": "fastcu.whenbig.fit_theta on data/train/pilot-v3 dev (results/v3-train/v3a/small/bienc-rc-v3-bienc-s13-dev.decisions.jsonl)",
+   "dev_recall": 0.9800332778702163,
+   "dev_passed_per_command": 3.0696266397578205,
+   "tau": {
+    "careful": 6.028495079198691,
+    "balanced": 4.579786959150943,
+    "eager": 3.7853341191247596
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 3%"
+   }
+  }
+ },
+ "gates_k16": {
+  "95": {
+   "recall": 0.95,
+   "theta": 5.153695106506348,
+   "theta_source": "fastcu.whenbig.fit_theta on data/train/pilot-v3 dev (results/v3-train/v3a/small/bienc-rc-v3-bienc-s13-dev.decisions.jsonl)",
+   "dev_recall": 0.9500831946755408,
+   "dev_passed_per_command": 2.253279515640767,
+   "tau": {
+    "careful": 5.420972319178667,
+    "balanced": 4.346124359143242,
+    "eager": 3.87879915912784
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 5.1537, budget 3%"
+   }
+  },
+  "98": {
+   "recall": 0.98,
+   "theta": 8.279635429382324,
+   "theta_source": "fastcu.whenbig.fit_theta on data/train/pilot-v3 dev (results/v3-train/v3a/small/bienc-rc-v3-bienc-s13-dev.decisions.jsonl)",
+   "dev_recall": 0.9800332778702163,
+   "dev_passed_per_command": 3.0696266397578205,
+   "tau": {
+    "careful": 5.420972319178667,
+    "balanced": 4.346124359143242,
+    "eager": 3.87879915912784
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl), theta 8.2796, budget 3%"
+   }
+  }
+ },
+ "end_floor": {
+  "32": {
+   "floor": -4.392856880144783,
+   "right_end_decisions": 971,
+   "at_or_below_floor": 4,
+   "share": 0.005,
+   "source": "fastcu.whenbig.fit_floor on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k32/d1-2b-v3a-dev.decisions.jsonl)"
+  },
+  "16": {
+   "floor": -4.299391840141703,
+   "right_end_decisions": 971,
+   "at_or_below_floor": 4,
+   "share": 0.005,
+   "source": "fastcu.whenbig.fit_floor on data/train/pilot-v3 dev (results/v3-train/v3a/2b-dev-k16/d1-2b-v3a-dev.decisions.jsonl)"
+  }
+ }
+}

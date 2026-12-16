@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "name": "failure",
+ "short": "Failure",
+ "title": "Says why in one line when it cannot",
+ "blurb": "Spotify opens, but Do Not Disturb has no public switch; there is no folder called taxes. One line takes the caption's place for a few seconds and goes.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "open spotify and turn on do not disturb",
+  "go to the taxes folder"
+ ],
+ "duration": 10.7,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "open", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "spotify", "revised": false},
+  {"v": 1, "type": "action", "t": 1.503, "id": 1, "candidate": "app:Spotify", "kind": "app", "tier": "look", "label": "Open Spotify", "past": "Opened Spotify", "would": "Would open Spotify", "app": "Spotify", "rect": null, "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "rule:app", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.503, "action": 1, "word_to_action_ms": 3.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.503, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 2.283, "action": 1, "status": "done", "label": "Opened Spotify", "why": "", "reason": "", "ms": 480.0},
+  {"v": 1, "type": "state", "t": 2.283, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "word", "t": 2.583, "i": 2, "text": "and", "revised": false},
+  {"v": 1, "type": "step", "t": 2.943, "step": 1, "app": "Spotify", "candidates": 51, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 2.946, "i": 3, "text": "turn", "revised": false},
+  {"v": 1, "type": "word", "t": 2.949, "i": 4, "text": "on", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "do", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "not", "revised": false},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "disturb", "revised": false},
+  {"v": 1, "type": "state", "t": 3.903, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 4.169, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 4.4, "id": 2, "candidate": "sys:do_not_disturb", "kind": "system", "tier": "change", "label": "Turn Do Not Disturb on or off", "past": "Turned Do Not Disturb on or off", "would": "Would turn Do Not Disturb on or off", "app": "Spotify", "rect": null, "words": [2, 3, 4, 5, 6, 7], "trigger": 7, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 4.4, "action": 2, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 4.4, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 4.4, "action": 2, "status": "unsupported", "label": "Can’t turn Do Not Disturb on or off yet", "why": "no public API", "reason": "no public API; a Shortcuts shortcut could do it (owner's choice)", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 4.4, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 4.4, "phase": "end", "utterance": "open spotify and turn on do not disturb", "stopped": false},
+  {"v": 1, "type": "command", "t": 6.0, "phase": "start"},
+  {"v": 1, "type": "word", "t": 6.0, "i": 0, "text": "go", "revised": false},
+  {"v": 1, "type": "step", "t": 6.36, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 6.4, "i": 1, "text": "to", "revised": false},
+  {"v": 1, "type": "word", "t": 6.8, "i": 2, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 7.2, "i": 3, "text": "taxes", "revised": false},
+  {"v": 1, "type": "word", "t": 7.6, "i": 4, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 7.603, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 7.869, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 8.1, "id": 3, "candidate": "route:finder.go_to_folder", "kind": "route", "tier": "look", "label": "Go to taxes folder", "past": "Went to taxes folder", "would": "Would go to taxes folder", "app": "Finder", "rect": null, "words": [0, 1, 2, 3, 4], "trigger": 4, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 8.1, "action": 3, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 8.1, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 8.1, "action": 3, "status": "failed", "label": "Couldn’t go to taxes folder", "why": "no folder named 'taxes folder' in the home folder", "reason": "no folder named 'taxes folder' in the home folder", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 8.1, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 8.1, "phase": "end", "utterance": "go to the taxes folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 9.7, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 open           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 spotify        -> app:Spotify  (rule:app)  [gate closed, ACTED ON ITS OWN]  small 3 ms",
+  "  [done] open -a /Applications/Spotify.app [front app is 'Spotify']  (480 ms)",
+  "  [screen] Spotify: 51 candidates (capture 170 ms, encode 190 ms)",
+  "   1 and            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 turn           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 on             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 do             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 not            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   6 disturb        -> wait  (2b:wait)  [gate open, 2B: sys:do_not_disturb]  small 3 ms  big 266 ms",
+  "   6 disturb        -> sys:do_not_disturb  (2b:end) [end_of_speech, for 'and turn on do not disturb']  [gate open, 2B: sys:do_not_disturb, acted at the end signal (end_of_speech)]",
+  "  [unsupported] Turn Do Not Disturb on or off: no public API; a Shortcuts shortcut could do it (owner's choice)  (0 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 go             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 to             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 taxes          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 folder         -> wait  (2b:wait)  [gate open, 2B: route:finder.go_to_folder]  small 3 ms  big 266 ms",
+  "   5 folder         -> route:finder.go_to_folder  (2b:end) [end_of_speech, for 'go to the taxes folder']  [gate open, 2B: route:finder.go_to_folder, acted at the end signal (end_of_speech)]",
+  "  [slots] {'path': 'taxes folder'} (heuristic)",
+  "  [failed] open the folder 'taxes folder' in Finder: no folder named 'taxes folder' in the home folder  (0 ms)"
+ ]
+}

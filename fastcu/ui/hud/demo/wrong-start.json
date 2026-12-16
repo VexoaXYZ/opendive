@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "name": "wrong-start",
+ "short": "Taken back",
+ "title": "A wrong start, taken back",
+ "blurb": "Typing starts at “type out a”; by the end it is clear this needs reasoning, so the typed text is removed from the document and the request is handed off (Local only: nothing is sent).",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "type out a reply to the last email"
+ ],
+ "duration": 7.184,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "TextEdit",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": true,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "type", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "TextEdit", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "out", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "route:type", "kind": "route", "tier": "change", "label": "Type text", "past": "Typed the text", "would": "Would type text", "app": "TextEdit", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 1.769, "action": 1, "phase": "start", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 1.769, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "a", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.177, "action": 1, "phase": "update", "text": "out", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "reply", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.577, "action": 1, "phase": "update", "text": "out a", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "to", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.977, "action": 1, "phase": "update", "text": "out a reply", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "the", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.377, "action": 1, "phase": "update", "text": "out a reply to", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "last", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.777, "action": 1, "phase": "update", "text": "out a reply to the", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "email", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.177, "action": 1, "phase": "update", "text": "out a reply to the last", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 4.584, "action": 1, "phase": "cancel", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 23, "reason": ""},
+  {"v": 1, "type": "state", "t": 4.584, "state": "handed_off", "prev": "typing"},
+  {"v": 1, "type": "handoff", "t": 4.584, "text": "type out a reply to the last email", "connected": false, "route": "local", "note": "Needs the online agent. Local only is on."},
+  {"v": 1, "type": "command", "t": 4.584, "phase": "end", "utterance": "type out a reply to the last email", "stopped": false},
+  {"v": 1, "type": "state", "t": 4.584, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 6.184, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] TextEdit: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 type           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 out            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] start: type into the focused field of TextEdit",
+  "   3 a              -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out",
+  "   4 reply          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a",
+  "   5 to             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply",
+  "   6 the            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to",
+  "   7 last           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to the",
+  "   8 email          -> wait  (2b:abstain-wait)  [gate open, 2B: wait]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to the last",
+  "   8 email          -> @handoff  (2b:end) [end_of_speech, for 'type out a reply to the last email']  [gate open, 2B: wait, @handoff at the end signal (end_of_speech)]",
+  "  [cancel] removed 23 characters (the step ended with @handoff)",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] the reasoning agent would get: 'type out a reply to the last email' (not integrated yet)"
+ ]
+}

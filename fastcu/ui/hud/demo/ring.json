@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "name": "ring",
+ "short": "On an element",
+ "title": "A ring where it presses",
+ "blurb": "“go back”: one soft ring pulses on the Back button as it is pressed. “make a new folder” is a menu item: no ring, the folder just appears.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "go back",
+  "make a new folder"
+ ],
+ "duration": 8.284,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "go", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "back", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "el:back-1", "kind": "element", "tier": "change", "label": "Press Back", "past": "Pressed Back", "would": "Would press Back", "app": "Finder", "rect": [330.0, 79.0, 30.0, 28.0], "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "2b:act", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.769, "action": 1, "word_to_action_ms": 269.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.769, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 1.779, "action": 1, "status": "done", "label": "Pressed Back", "why": "", "reason": "", "ms": 10.0},
+  {"v": 1, "type": "state", "t": 1.779, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 2.079, "phase": "end", "utterance": "go back", "stopped": false},
+  {"v": 1, "type": "command", "t": 3.679, "phase": "start"},
+  {"v": 1, "type": "word", "t": 3.679, "i": 0, "text": "make", "revised": false},
+  {"v": 1, "type": "step", "t": 4.039, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 4.079, "i": 1, "text": "a", "revised": false},
+  {"v": 1, "type": "word", "t": 4.479, "i": 2, "text": "new", "revised": false},
+  {"v": 1, "type": "word", "t": 4.879, "i": 3, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 4.882, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 5.148, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 5.379, "id": 2, "candidate": "menu:finder.file.new_folder", "kind": "menu", "tier": "change", "label": "Choose File › New Folder", "past": "Chose File › New Folder", "would": "Would choose File › New Folder", "app": "Finder", "rect": null, "words": [0, 1, 2, 3], "trigger": 3, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 5.379, "action": 2, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 5.379, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 5.384, "action": 2, "status": "done", "label": "Chose File › New Folder", "why": "", "reason": "", "ms": 5.0},
+  {"v": 1, "type": "state", "t": 5.384, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 5.684, "phase": "end", "utterance": "make a new folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 7.284, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 go             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 back           -> el:back-1  (2b:act)  [gate open, 2B: el:back-1, ACTED ON ITS OWN]  small 3 ms  big 266 ms",
+  "  [done] press button 'Back'  (10 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 make           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 a              -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 new            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 folder         -> wait  (2b:wait)  [gate open, 2B: menu:finder.file.new_folder]  small 3 ms  big 266 ms",
+  "   4 folder         -> menu:finder.file.new_folder  (2b:end) [end_of_speech, for 'make a new folder']  [gate open, 2B: menu:finder.file.new_folder, acted at the end signal (end_of_speech)]",
+  "  [done] menu File > New Folder  (5 ms)"
+ ]
+}

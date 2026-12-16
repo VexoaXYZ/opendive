@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- preview:build -->
+<title>OpenDive interface preview</title>
+<link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="bar">
+  <span class="name">OpenDive<small>interface preview</small></span>
+  <span class="seg" id="scenarios" role="group" aria-label="Scenario"></span>
+  <span class="spacer"></span>
+  <button class="plain" id="replay" type="button">Replay</button>
+  <span class="seg" id="theme" role="group" aria-label="Appearance">
+    <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-theme="light" aria-pressed="false">Light</button>
+    <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+  </span>
+</header>
+<div class="about"><span class="title" id="s-title"></span><span class="blurb" id="s-blurb"></span>
+  <span class="note" id="s-note">Replay of what the engine emitted (real policy, session and hands; scripted model scores; words at 2.5 per second) on a simulated desktop: the windows are drawings that react to the same events. The meter's voice level is synthesized from the word times. Nothing here runs anything.</span></div>
+<main class="main" id="main">
+  <div class="stage" id="stage">
+    <div class="wall"></div>
+    <div class="menubar" id="menubar"><b id="mb-app">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><span class="right">Simulated desktop</span></div>
+    <div id="desk"></div>
+    <div class="dock" id="dock"></div>
+    <div id="fastcu-ring" class="fc-ring-layer"></div>
+    <div class="hud-dock"><div id="fastcu-hud"></div></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>window.fastcu = { noAutoClock: true, noReady: true };</script>
+<script src="demo/scripts.js"></script>
+<script src="hud.js"></script>
+<script src="ring.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

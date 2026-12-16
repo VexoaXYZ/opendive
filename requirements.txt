@@ -1,0 +1,27 @@
+# OpenDive on an Apple Silicon Mac (Python 3.11 or newer; 3.12 recommended)
+#   uv venv --python 3.12 && uv pip install -r requirements.txt
+
+# macOS: accessibility, AppKit and the interface's web view
+pyobjc-core>=11.0
+pyobjc-framework-Cocoa>=11.0
+pyobjc-framework-Quartz>=11.0
+pyobjc-framework-ApplicationServices>=11.0
+pyobjc-framework-WebKit>=11.0
+
+# Kinglet (the computer-use models)
+torch>=2.3
+transformers>=5
+peft
+sentence-transformers>=3.0
+safetensors
+huggingface_hub
+rapidfuzz>=3.0
+pyyaml
+
+# Earlybird (speech) and the microphone
+numpy
+soundfile
+sounddevice
+
+# tests
+pytest>=8.0

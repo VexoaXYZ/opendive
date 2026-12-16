@@ -1,0 +1,3520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- single-file build of fastcu/ui/hud/demo.html, written by scripts/ui_record_demo.py: do not edit -->
+<title>OpenDive interface preview</title>
+<style>
+/* OpenDive HUD v4, "Frosted": one frosted capsule (a small level meter and a single line of large, clear text),
+   a frosted confirmation card above it when one is needed, and the target ring on the screen.
+   No external fonts, images or libraries.
+   What makes it stand out on ANY backdrop, after Apple's frosted panels (popovers, Spotlight, banners): the
+   material is a tone away from the page (light: a light grey, never white; dark: a lifted charcoal, never black),
+   a hairline edge outside and a light rim inside, and a deep two-layer shadow. The Mac shell puts the system's
+   frosted material behind the transparent web view, one piece per surface; the page draws the edge, the rim, the
+   shadow and the content. In a browser the backdrop-filter below imitates the material. */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace;
+  --accent: #0a7aff;
+  --accent-text: #0062e0;                /* accent as TEXT on the material: darker, readable on any backdrop */
+  --accent-soft: rgba(10, 122, 255, 0.16);
+  --accent-line: rgba(10, 122, 255, 0.7);
+  --on-accent: #fff;
+  --warn: #e8590c;
+  --label: rgba(0, 0, 0, 0.92);
+  --secondary: rgba(0, 0, 0, 0.64);
+  --tertiary: rgba(0, 0, 0, 0.46);
+  --quaternary: rgba(0, 0, 0, 0.18);
+  --fill: rgba(0, 0, 0, 0.06);
+  --fill-strong: rgba(0, 0, 0, 0.1);
+  --separator: rgba(0, 0, 0, 0.1);
+  --glass: rgba(232, 232, 238, 0.86);
+  --glass-solid: rgb(236, 236, 241);
+  --veil: rgba(226, 226, 233, 0.66);     /* the tone over the system material (Mac shell) */
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 46%, rgba(255, 255, 255, 0) 100%);
+  --rim: rgba(255, 255, 255, 0.55);
+  --rim-top: rgba(255, 255, 255, 0.95);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.14), 0 10px 28px rgba(0, 0, 0, 0.24), 0 28px 70px rgba(0, 0, 0, 0.2);
+  --button: rgba(255, 255, 255, 0.7);
+  --material: var(--glass);              /* names the replay page (demo.css) uses */
+  --material-solid: var(--glass-solid);
+  --edge: rgba(0, 0, 0, 0.3);
+  --highlight: rgba(255, 255, 255, 0.7);
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.36, 0.5, 1);
+  --cap-w: 460px;
+  --cap-h: 52px;
+  --orb: 20px;                           /* the level meter's box */
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --accent: #2f95ff;
+    --accent-text: #74b8ff;
+    --accent-soft: rgba(47, 149, 255, 0.26);
+    --accent-line: rgba(47, 149, 255, 0.8);
+    --warn: #ff9f0a;
+    --label: rgba(255, 255, 255, 0.97);
+    --secondary: rgba(255, 255, 255, 0.72);
+    --tertiary: rgba(255, 255, 255, 0.5);
+    --quaternary: rgba(255, 255, 255, 0.22);
+    --fill: rgba(255, 255, 255, 0.1);
+    --fill-strong: rgba(255, 255, 255, 0.16);
+    --separator: rgba(255, 255, 255, 0.12);
+    --glass: rgba(44, 44, 50, 0.88);
+    --glass-solid: rgb(44, 44, 50);
+    --veil: rgba(40, 40, 46, 0.72);
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 100%);
+    --rim: rgba(255, 255, 255, 0.16);
+    --rim-top: rgba(255, 255, 255, 0.34);
+    --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5), 0 30px 76px rgba(0, 0, 0, 0.42);
+    --button: rgba(255, 255, 255, 0.16);
+    --edge: rgba(0, 0, 0, 0.85);
+    --highlight: rgba(255, 255, 255, 0.14);
+  }
+}
+:root.dark {
+  --accent: #2f95ff;
+  --accent-text: #74b8ff;
+  --accent-soft: rgba(47, 149, 255, 0.26);
+  --accent-line: rgba(47, 149, 255, 0.8);
+  --warn: #ff9f0a;
+  --label: rgba(255, 255, 255, 0.97);
+  --secondary: rgba(255, 255, 255, 0.72);
+  --tertiary: rgba(255, 255, 255, 0.5);
+  --quaternary: rgba(255, 255, 255, 0.22);
+  --fill: rgba(255, 255, 255, 0.1);
+  --fill-strong: rgba(255, 255, 255, 0.16);
+  --separator: rgba(255, 255, 255, 0.12);
+  --glass: rgba(44, 44, 50, 0.88);
+  --glass-solid: rgb(44, 44, 50);
+  --veil: rgba(40, 40, 46, 0.72);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 100%);
+  --rim: rgba(255, 255, 255, 0.16);
+  --rim-top: rgba(255, 255, 255, 0.34);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5), 0 30px 76px rgba(0, 0, 0, 0.42);
+  --button: rgba(255, 255, 255, 0.16);
+  --edge: rgba(0, 0, 0, 0.85);
+  --highlight: rgba(255, 255, 255, 0.14);
+}
+
+/* a still frame (the replay's seek, screenshots): every transition and animation is at its end */
+.instant, .instant * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+
+/* The Mac pages (their CSP allows no inline style, so their page rules are here).
+   index.html: a transparent panel; the capsule sits at its bottom edge, the card grows upwards.
+   ring.html: the size of a screen, click-through (the window ignores the mouse), transparent. */
+html.fc-native, html.fc-native body, html.fc-ringpage, html.fc-ringpage body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+html.fc-native body { display: flex; align-items: flex-end; justify-content: center; }
+html.fc-native #fastcu-hud { padding: 0 0 2px; }
+html.fc-ringpage, html.fc-ringpage body { width: 100%; }
+
+/* ------------------------------------------------------------------ the stack: card above the capsule */
+
+.fc-hud {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern", "calt";
+  color: var(--label);
+  width: var(--cap-w);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+.fc-hud *, .fc-hud *::before, .fc-hud *::after { box-sizing: border-box; }
+
+/* the frosted material, imitated in a browser: a tinted pane that blurs and saturates what is behind it, a
+   soft sheen from the top; then the parts that separate it from any page: hairline edge, inner rim, shadow */
+.fc-surface {
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+/* the Mac shell: the system's frosted material (blur) is behind these shapes and the window draws the drop
+   shadow from their outline. The page tints the material to its tone (--veil) and draws the hairline edge and
+   the rim. html.fc-pageshadow: the page draws the drop shadow too (the shell then leaves room around). */
+.fc-native .fc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--sheen), var(--veil);
+  box-shadow: 0 0 0 0.5px var(--edge), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+.fc-native.fc-pageshadow .fc-surface {
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+
+/* No transparent web view (the Mac shell found no way to clear WebKit's background, or ?opaque=1): the page
+   is one solid, rounded panel (the shell rounds the window's corners) and draws its own material; the card
+   and the capsule are two rows of it, parted by a hairline. */
+html.fc-opaque, html.fc-opaque body { background: var(--glass-solid); }
+.fc-opaque .fc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: transparent;
+  box-shadow: none;
+}
+.fc-opaque .fc-card-wrap { padding-bottom: 0; }
+.fc-opaque .fc-card { border-radius: 0; box-shadow: 0 0.5px 0 var(--separator); }
+.fc-opaque .fc-ring-layer { display: none; }
+
+/* ------------------------------------------------------------------ the capsule */
+
+.fc-cap {
+  position: relative;
+  height: var(--cap-h);
+  border-radius: calc(var(--cap-h) / 2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 0 18px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 220ms var(--ease), transform 420ms var(--spring), box-shadow 160ms ease;
+  pointer-events: none;
+}
+.fc-hud[data-visible="true"] .fc-cap { opacity: 1; transform: none; pointer-events: auto; }
+
+/* ---- the level meter (the element keeps its old class name): four small bars in the text's colour. They
+   follow the voice while listening, run a slow wave while the model thinks, become a caret while text is typed
+   and a still mark otherwise. No colour of their own except the accent for typing / asking and the warning. */
+.fc-orb {
+  --lvl: 0;
+  flex: none;
+  width: var(--orb);
+  height: var(--orb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1px;
+  color: var(--tertiary);
+  transition: color 200ms ease, opacity 200ms ease;
+}
+.fc-orb i {
+  --k: 1;                                /* how much of the level this bar takes */
+  --rest: 0.22;                          /* its height at rest, as a share of the box */
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 1.5px;
+  background: currentColor;
+  transform: scaleY(var(--rest));
+  transition: transform 110ms linear, opacity 200ms ease, background-color 200ms ease;
+}
+.fc-orb i:nth-child(1) { --k: 0.55; }
+.fc-orb i:nth-child(2) { --k: 1; }
+.fc-orb i:nth-child(3) { --k: 0.75; }
+.fc-orb i:nth-child(4) { --k: 0.4; }
+
+/* listening: the bars are the text's colour; without level events they idle, with them they follow the voice */
+.fc-cap[data-state="listening"] .fc-orb, .fc-cap[data-state="acting"] .fc-orb, .fc-cap[data-state="thinking"] .fc-orb { color: var(--label); }
+.fc-cap[data-state="listening"] .fc-orb i { animation: fc-idle 1.5s ease-in-out infinite; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(2) { animation-delay: -0.4s; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(3) { animation-delay: -0.8s; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(4) { animation-delay: -1.2s; }
+.fc-cap.has-level[data-state="listening"] .fc-orb i, .fc-cap.has-level[data-state="acting"] .fc-orb i {
+  animation: none;
+  transform: scaleY(calc(var(--rest) + var(--lvl) * var(--k) * 0.78));
+}
+@keyframes fc-idle { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(0.5); } }
+
+/* thinking: a slow wave runs through the bars */
+.fc-cap[data-state="thinking"] .fc-orb i { animation: fc-wave 1s ease-in-out infinite; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(2) { animation-delay: 0.12s; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(3) { animation-delay: 0.24s; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(4) { animation-delay: 0.36s; }
+@keyframes fc-wave { 0%, 60%, 100% { transform: scaleY(0.22); opacity: 0.55; } 30% { transform: scaleY(0.8); opacity: 1; } }
+
+/* an action fired: one short lift of all bars */
+.fc-orb.fire i { animation: fc-fire 360ms var(--ease) 1; }
+@keyframes fc-fire { 0% { transform: scaleY(0.3); } 40% { transform: scaleY(0.95); } 100% { transform: scaleY(0.3); } }
+
+/* typing: one bar is the caret, the others step back */
+.fc-cap[data-state="typing"] .fc-orb { color: var(--accent-text); }
+.fc-cap[data-state="typing"] .fc-orb i { animation: none; opacity: 0; }
+.fc-cap[data-state="typing"] .fc-orb i:nth-child(2) { opacity: 1; transform: scaleY(0.9); animation: fc-caret 1.1s ease-in-out infinite; }
+@keyframes fc-caret { 0%, 45% { opacity: 1; } 70% { opacity: 0.3; } 100% { opacity: 1; } }
+
+/* waiting for the person: still, in the accent; stopped / handed off: still and quiet; a warning: its colour */
+.fc-cap[data-state="confirming"] .fc-orb { color: var(--accent-text); }
+.fc-cap[data-state="confirming"] .fc-orb i { animation: none; transform: scaleY(0.5); }
+.fc-cap[data-state="handed_off"] .fc-orb, .fc-cap[data-state="stopped"] .fc-orb { color: var(--secondary); }
+.fc-cap[data-state="stopped"] .fc-orb i { animation: none; transform: scaleY(0.22); }
+.fc-cap[data-tone="warn"] .fc-orb { color: var(--warn); }
+.fc-cap[data-tone="warn"] .fc-orb i { animation: none; transform: scaleY(0.5); }
+
+/* ---- the line: caption | one-line message | text field (one at a time, cross-faded). Large and clear. */
+.fc-line {
+  --ml: 0px;
+  --mr: 0px;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin-left: -4px;                     /* 4 pt of room for the first word's glow */
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 590;
+  line-height: var(--cap-h);
+  letter-spacing: -0.012em;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+}
+.fc-line.overflow { --ml: 36px; }
+.fc-cap:hover .fc-line, .fc-cap:focus-within .fc-line { --mr: 38px; }
+.fc-cap[data-line="input"] .fc-line { --mr: 0px; --ml: 0px; }
+.fc-line > * { position: absolute; left: 4px; top: 0; height: 100%; white-space: nowrap; transition: opacity 180ms ease; }
+
+.fc-words { color: var(--label); opacity: 0; transition: transform 300ms var(--ease), opacity 180ms ease; will-change: transform; }
+.fc-words.fading { opacity: 0; transition: opacity 320ms ease; }
+.fc-w { display: inline-block; vertical-align: middle; line-height: 24px; margin-top: -1px; transition: color 600ms ease, text-shadow 600ms ease; animation: fc-word-in 260ms var(--ease) 1; }
+.fc-w + .fc-w { margin-left: 0.3em; }
+.fc-w.hit { color: var(--accent-text); transition-duration: 120ms; }
+@keyframes fc-word-in { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+.fc-ph { color: var(--secondary); font-weight: 500; opacity: 0; }
+.fc-msg { right: 0; color: var(--label); font-weight: 600; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+.fc-msg .sub { margin-left: 0.6em; font-weight: 500; color: var(--secondary); }
+.fc-msg.step { font-weight: 590; }
+.fc-msg .main.more { font-weight: 500; }
+.fc-msg.swap { animation: fc-msg-in 240ms var(--ease) 1; }
+@keyframes fc-msg-in { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.fc-input {
+  right: 0;
+  width: calc(100% - 4px);
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--label);
+  caret-color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fc-input::placeholder { color: var(--secondary); font-weight: 400; }
+
+.fc-cap[data-line="caption"] .fc-words { opacity: 1; }
+.fc-cap[data-line="caption"] .fc-words.fading { opacity: 0; }
+.fc-cap[data-line="placeholder"] .fc-ph { opacity: 1; }
+.fc-cap[data-line="message"] .fc-msg { opacity: 1; }
+.fc-cap[data-line="input"] .fc-input { opacity: 1; pointer-events: auto; cursor: text; }
+.fc-cap[data-line="input"] { cursor: text; }
+/* the field has the keyboard: an accent edge says so (inset: it stays inside the glass) */
+.fc-cap[data-line="input"].fc-surface { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-line); }
+/* in the Mac shell the window draws the drop shadow: a page shadow here would be cut off at the window's edge
+   and show as a grey frame around the capsule (seen on the real screen 12-15) */
+.fc-native .fc-cap[data-line="input"].fc-surface { box-shadow: 0 0 0 0.5px var(--edge), inset 0 0 0 1.5px var(--accent-line); }
+.fc-native.fc-pageshadow .fc-cap[data-line="input"].fc-surface { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-line); }
+.fc-opaque .fc-cap[data-line="input"].fc-surface { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+
+/* ---- the tag (one slot): "Show me" in the dry-run mode, "Online" while the online agent works */
+.fc-tag {
+  flex: none;
+  height: 24px;
+  line-height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--secondary);
+  background: var(--fill-strong);
+  transition: opacity 160ms ease;
+}
+.fc-tag[hidden] { display: none; }
+.fc-tag.online { color: var(--accent-text); background: var(--accent-soft); }
+.fc-cap:hover .fc-tag, .fc-cap:focus-within .fc-tag { opacity: 0; }
+.fc-cap[data-line="input"] .fc-tag { opacity: 1; }
+
+/* ---- stop: only on hover (or keyboard focus), over the right end; nothing moves */
+.fc-stop {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--label);
+  background: var(--fill-strong);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 140ms ease, transform 200ms var(--spring), background-color 120ms ease;
+  cursor: pointer;
+}
+.fc-stop i { display: block; width: 10px; height: 10px; border-radius: 2.5px; background: currentColor; }
+.fc-cap:hover .fc-stop, .fc-stop:focus-visible { opacity: 1; transform: none; }
+.fc-stop:hover { background: var(--quaternary); }
+.fc-stop:active { transform: scale(0.92); }
+.fc-stop:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.fc-cap[data-line="input"] .fc-stop { display: none; }
+
+/* ------------------------------------------------------------------ the confirmation card */
+
+.fc-card-wrap { display: none; padding-bottom: 10px; }
+.fc-card-wrap.open, .fc-card-wrap.closing { display: block; }
+.fc-card {
+  border-radius: 24px;
+  padding: 16px 16px 14px 20px;
+  transform-origin: 50% 100%;
+}
+.fc-card-wrap.open .fc-card { animation: fc-card-in 380ms var(--spring) 1; }
+.fc-card-wrap.closing .fc-card { opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 140ms ease, transform 140ms ease; }
+@keyframes fc-card-in { from { opacity: 0; transform: translateY(12px) scale(0.94); } to { opacity: 1; transform: none; } }
+.fc-card .what { font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+.fc-card .why { margin-top: 2px; font-size: 13.5px; line-height: 18px; color: var(--secondary); overflow-wrap: anywhere; }
+.fc-card .full {
+  margin: 10px 4px 0 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--label);
+  background: var(--fill);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 96px;
+  overflow-y: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fc-card .actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+.fc-card button {
+  height: 32px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 8px 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label);
+  background: var(--fill-strong);
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms var(--spring), filter 120ms ease;
+}
+.fc-card button.primary {
+  color: var(--on-accent);
+  background: linear-gradient(180deg, #2b93ff, #0a6cf0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(10, 108, 240, 0.35);
+}
+.fc-card button kbd {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--secondary);
+  background: var(--fill-strong);
+}
+.fc-card button.primary kbd { color: rgba(255, 255, 255, 0.92); background: rgba(255, 255, 255, 0.22); }
+.fc-card button:disabled { opacity: 0.55; cursor: default; }
+.fc-card button:not(:disabled):hover { filter: brightness(1.06); }
+.fc-card button.pressed, .fc-card button:not(:disabled):active { transform: scale(0.95); filter: brightness(0.94); }
+.fc-card button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ the ring (on the screen, at the target) */
+
+.fc-ring-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+.fc-ring {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2.5px var(--accent), 0 0 0 6px var(--accent-soft), 0 0 24px 4px var(--accent-soft), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  transform: scale(1.18);
+  transition: opacity 130ms ease-out, transform 320ms var(--spring);
+}
+.fc-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--accent-line);
+  opacity: 0;
+}
+.fc-ring.on { opacity: 1; transform: none; }
+.fc-ring.on::after { animation: fc-ring-out 520ms cubic-bezier(0.16, 0.8, 0.3, 1) 40ms 1 both; }
+.fc-ring.off { opacity: 0; transform: scale(1.03); transition: opacity 220ms ease-out, transform 220ms ease-out; }
+@keyframes fc-ring-out {
+  from { opacity: 0.75; box-shadow: 0 0 0 2px var(--accent-line); }
+  to { opacity: 0; box-shadow: 0 0 0 20px var(--accent-line); }
+}
+.fc-ring-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 15px;
+  color: var(--label);
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  backdrop-filter: blur(22px) saturate(200%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--rim);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.fc-ring-label.on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .fc-cap, .fc-ring, .fc-ring.off, .fc-card-wrap.closing .fc-card { transform: none; }
+  .fc-orb i { transform: scaleY(0.5); }
+}
+
+.fc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<style>
+/* The replay page around the HUD: a toolbar to pick a recorded scenario, and a 1440 x 900 simulated desktop
+   (scaled to fit) whose windows react to the recorded events (demo.js), with the ring layer and the capsule
+   on top. Everything on the desktop is a drawing; the menu bar says so. */
+
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  color: var(--label);
+  background: var(--page);
+  display: flex;
+  flex-direction: column;
+  --page: #ececee;
+  --win: #ffffff;
+  --win-bar: #f3f3f5;
+  --win-side: #e9e9ee;
+  --win-line: rgba(0, 0, 0, 0.09);
+  --win-ink: rgba(0, 0, 0, 0.84);
+  --win-ink2: rgba(0, 0, 0, 0.48);
+  --win-sel: rgba(0, 122, 255, 0.16);
+  --win-field: rgba(0, 0, 0, 0.055);
+  --menubar: rgba(240, 240, 246, 0.5);
+  --dock: rgba(244, 244, 250, 0.42);
+  --tile: linear-gradient(180deg, #ffffff, #e6e7ec);
+  --tile-ink: rgba(0, 0, 0, 0.62);
+  --wall: radial-gradient(120% 90% at 12% 8%, #f6c9a8 0%, rgba(246, 201, 168, 0) 55%),
+          radial-gradient(90% 80% at 92% 12%, #a9c6f5 0%, rgba(169, 198, 245, 0) 60%),
+          radial-gradient(110% 90% at 70% 100%, #8fb5e8 0%, rgba(143, 181, 232, 0) 62%),
+          linear-gradient(160deg, #dfe6f2, #c3d0e6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) body {
+    --page: #151517; --win: #1f1f22; --win-bar: #2a2a2e; --win-side: #26262a; --win-line: rgba(255, 255, 255, 0.08);
+    --win-ink: rgba(255, 255, 255, 0.88); --win-ink2: rgba(255, 255, 255, 0.46); --win-sel: rgba(10, 132, 255, 0.3);
+    --win-field: rgba(255, 255, 255, 0.08); --menubar: rgba(24, 24, 30, 0.45); --dock: rgba(40, 40, 50, 0.4);
+    --tile: linear-gradient(180deg, #4a4a52, #2e2e34); --tile-ink: rgba(255, 255, 255, 0.8);
+    --wall: radial-gradient(120% 90% at 12% 8%, #5b3a55 0%, rgba(91, 58, 85, 0) 55%),
+            radial-gradient(90% 80% at 92% 12%, #24406e 0%, rgba(36, 64, 110, 0) 60%),
+            radial-gradient(110% 90% at 70% 100%, #1b3558 0%, rgba(27, 53, 88, 0) 62%),
+            linear-gradient(160deg, #1c2130, #10141f);
+  }
+}
+:root.dark body {
+  --page: #151517; --win: #1f1f22; --win-bar: #2a2a2e; --win-side: #26262a; --win-line: rgba(255, 255, 255, 0.08);
+  --win-ink: rgba(255, 255, 255, 0.88); --win-ink2: rgba(255, 255, 255, 0.46); --win-sel: rgba(10, 132, 255, 0.3);
+  --win-field: rgba(255, 255, 255, 0.08); --menubar: rgba(24, 24, 30, 0.45); --dock: rgba(40, 40, 50, 0.4);
+  --tile: linear-gradient(180deg, #4a4a52, #2e2e34); --tile-ink: rgba(255, 255, 255, 0.8);
+  --wall: radial-gradient(120% 90% at 12% 8%, #5b3a55 0%, rgba(91, 58, 85, 0) 55%),
+          radial-gradient(90% 80% at 92% 12%, #24406e 0%, rgba(36, 64, 110, 0) 60%),
+          radial-gradient(110% 90% at 70% 100%, #1b3558 0%, rgba(27, 53, 88, 0) 62%),
+          linear-gradient(160deg, #1c2130, #10141f);
+}
+
+/* ------------------------------------------------------------------ toolbar */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  font-size: 12.5px;
+  border-bottom: 0.5px solid var(--separator);
+}
+.bar .name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.bar .name small { font-weight: 400; color: var(--tertiary); margin-left: 6px; }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px; background: var(--fill-strong); flex-wrap: wrap; }
+.seg button {
+  border: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--secondary);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button[aria-pressed="true"] { color: var(--label); background: var(--button); box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.14); }
+.seg button:focus-visible, .bar .plain:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.bar .spacer { flex: 1; }
+.bar .plain {
+  border: 0;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--label);
+  background: var(--fill-strong);
+  cursor: pointer;
+}
+.about {
+  flex: none;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 8px 16px 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+.about .title { color: var(--label); font-weight: 600; white-space: nowrap; }
+.about .blurb { flex: 1 1 50%; max-width: 620px; }
+.about .note { flex: 1 1 40%; margin-left: auto; color: var(--tertiary); font-size: 11.5px; line-height: 16px; text-align: right; max-width: 520px; }
+.about .note.scripted { color: var(--secondary); }
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  max-width: 420px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--secondary);
+  background: var(--material-solid);
+  box-shadow: var(--shadow), 0 0 0 0.5px var(--edge);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+.toast.on { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------ the simulated desktop */
+.main { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px var(--edge), 0 10px 40px rgba(0, 0, 0, 0.14);
+  font-size: 13px;
+}
+body.bare .stage { border-radius: 0; box-shadow: none; }
+body.bare .bar, body.bare .about { display: none; }
+.wall { position: absolute; inset: 0; background: var(--wall); }
+.menubar {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--label);
+  background: var(--menubar);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  z-index: 40;
+}
+.menubar b { font-weight: 600; }
+.menubar .right { margin-left: auto; font-size: 11.5px; color: var(--secondary); padding: 1px 8px; border-radius: 9px; background: var(--fill-strong); }
+
+.win {
+  position: absolute;
+  border-radius: 11px;
+  background: var(--win);
+  color: var(--win-ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 18px 50px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.94) translateY(14px);
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s linear 300ms, box-shadow 200ms ease, filter 200ms ease;
+}
+.win.open { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.win.open:not(.front) { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.12); }
+.win.open:not(.front) .lights i { background: var(--quaternary); }
+.win .lights { position: absolute; left: 13px; top: 13px; display: flex; gap: 8px; z-index: 2; }
+.win .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+.win .lights i:nth-child(1) { background: #fe5f57; }
+.win .lights i:nth-child(2) { background: #febc2e; }
+.win .lights i:nth-child(3) { background: #28c840; }
+.win .tbar { position: absolute; left: 0; right: 0; top: 0; height: 38px; background: var(--win-bar); border-bottom: 0.5px solid var(--win-line); }
+.win .tbar .t { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--win-ink2); }
+.sim { position: absolute; right: 12px; bottom: 9px; font-size: 11px; color: var(--win-ink2); opacity: 0.8; }
+
+/* an element the engine can see (its frame comes from the recording: the ring lands on it) */
+.elem {
+  position: absolute;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--win-ink2);
+  transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+.elem svg { width: 15px; height: 15px; }
+.elem.btn:hover { background: var(--win-field); }
+.elem.pressed { background: var(--win-sel); color: var(--accent); }
+.elem.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-size: 12.5px;
+  color: var(--win-ink);
+  background: var(--win-field);
+  box-shadow: inset 0 0 0 0.5px var(--win-line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.elem.field svg { flex: none; width: 12px; height: 12px; color: var(--win-ink2); }
+.elem.field .ph { color: var(--win-ink2); }
+.elem.field.focus { box-shadow: 0 0 0 3px var(--accent-soft), inset 0 0 0 1px var(--accent-line); background: var(--win); }
+.caret { display: inline-block; width: 1.5px; height: 1.15em; margin-left: 1px; vertical-align: text-bottom; background: var(--accent); animation: sim-caret 1.06s steps(1) infinite; }
+@keyframes sim-caret { 50% { opacity: 0; } }
+
+/* Finder */
+.finder .side { position: absolute; left: 0; top: 0; bottom: 0; width: 168px; background: var(--win-side); border-right: 0.5px solid var(--win-line); padding: 52px 10px 0; box-sizing: border-box; font-size: 12.5px; }
+.finder .side h6 { margin: 0 0 4px 8px; font-size: 11px; font-weight: 600; color: var(--win-ink2); }
+.finder .side p { margin: 0; height: 26px; line-height: 26px; padding: 0 8px; border-radius: 6px; color: var(--win-ink); display: flex; align-items: center; gap: 7px; }
+.finder .side p i { width: 14px; height: 11px; border-radius: 2.5px; background: var(--accent); opacity: 0.75; display: block; }
+.finder .side p.cur { background: var(--fill-strong); }
+.finder .tool { position: absolute; left: 168px; right: 0; top: 0; height: 52px; border-bottom: 0.5px solid var(--win-line); }
+.finder .tool .t { position: absolute; left: 56px; top: 16px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.finder .list { position: absolute; left: 168px; right: 0; top: 52px; bottom: 0; font-size: 12.5px; overflow: hidden; }
+.finder .list .hd, .finder .list .row { display: grid; grid-template-columns: 1fr 170px 90px; align-items: center; height: 26px; padding: 0 18px; }
+.finder .list .hd { height: 24px; font-size: 11.5px; color: var(--win-ink2); border-bottom: 0.5px solid var(--win-line); }
+.finder .list .row { margin: 0 8px; padding: 0 10px; border-radius: 6px; color: var(--win-ink); transition: background-color 160ms ease, opacity 220ms ease, height 220ms ease; }
+.finder .list .row:nth-child(even) { background: var(--fill); }
+.finder .list .row span:nth-child(n+2) { color: var(--win-ink2); }
+.finder .list .row .n { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finder .list .row .n i { flex: none; width: 13px; height: 16px; border-radius: 2.5px; background: var(--quaternary); display: block; }
+.finder .list .row.dir .n i { height: 11px; width: 15px; background: var(--accent); opacity: 0.75; }
+.finder .list .row.img .n i { background: linear-gradient(135deg, #9db8e8, #e8b89d); }
+.finder .list .row.sel { background: var(--accent); color: #fff; }
+.finder .list .row.sel span:nth-child(n+2) { color: rgba(255, 255, 255, 0.8); }
+.finder .list .row.new { animation: sim-row-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1) 1; }
+.finder .list .row.gone { opacity: 0; height: 0; }
+.finder .list .none { padding: 40px 0; text-align: center; color: var(--win-ink2); }
+@keyframes sim-row-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* TextEdit */
+.textedit .page { position: absolute; left: 0; right: 0; top: 38px; bottom: 0; padding: 30px 44px; font-size: 16px; line-height: 25px; color: var(--win-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Terminal */
+.terminal { background: #1d1f24; color: #e6e6e6; }
+.terminal .tbar { background: #2b2d33; border-bottom-color: rgba(0, 0, 0, 0.4); }
+.terminal .tbar .t { color: rgba(255, 255, 255, 0.5); }
+.terminal .body { position: absolute; left: 0; right: 0; top: 38px; bottom: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 19px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal .body .dim { color: rgba(255, 255, 255, 0.42); }
+.terminal .caret { width: 7px; background: rgba(255, 255, 255, 0.7); margin-left: 0; }
+.terminal .sim { color: rgba(255, 255, 255, 0.4); }
+
+/* Spotify (a drawing of a music player: no artwork, no logo) */
+.spotify { background: #121214; color: rgba(255, 255, 255, 0.9); --g: #2fd06e; }
+.spotify .side { position: absolute; left: 0; top: 0; bottom: 76px; width: 200px; background: #0a0a0b; padding: 52px 20px 0; box-sizing: border-box; font-size: 13px; }
+.spotify .side p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+.spotify .side p.cur { color: #fff; }
+.spotify .main2 { position: absolute; left: 200px; right: 0; top: 0; bottom: 76px; padding: 44px 28px 0; }
+.spotify h4 { margin: 0 0 18px; font-size: 24px; letter-spacing: -0.02em; font-weight: 700; }
+.spotify .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.spotify .tile { height: 60px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 13px; overflow: hidden; }
+.spotify .tile i { flex: none; width: 60px; height: 60px; display: block; }
+.spotify .rowh { margin: 26px 0 12px; font-size: 16px; font-weight: 700; }
+.spotify .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.spotify .card2 { border-radius: 8px; background: rgba(255, 255, 255, 0.05); padding: 12px; font-size: 12.5px; font-weight: 600; }
+.spotify .card2 i { display: block; height: 96px; border-radius: 6px; margin-bottom: 10px; }
+.spotify .card2 small { display: block; margin-top: 3px; font-weight: 400; color: rgba(255, 255, 255, 0.5); }
+.spotify .player { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #18181b; border-top: 0.5px solid rgba(255, 255, 255, 0.08); display: grid; grid-template-columns: 1fr 360px 1fr; align-items: center; padding: 0 18px; }
+.spotify .now { display: flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 600; opacity: 0.35; transition: opacity 240ms ease; }
+.spotify .now i { width: 44px; height: 44px; border-radius: 5px; display: block; background: linear-gradient(135deg, #3d5afe, #b06ab3); }
+.spotify .now small { display: block; font-weight: 400; color: rgba(255, 255, 255, 0.55); margin-top: 2px; }
+.spotify .ctl { display: grid; justify-items: center; gap: 9px; }
+.spotify .pp { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; transition: transform 160ms ease, background-color 160ms ease; }
+.spotify .pp svg { width: 14px; height: 14px; }
+.spotify .pp .pause { display: none; }
+.spotify .track { width: 360px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.spotify .track b { display: block; height: 100%; width: 0; border-radius: 2px; background: #fff; }
+.spotify .eq { justify-self: end; display: flex; align-items: flex-end; gap: 3px; height: 16px; opacity: 0; transition: opacity 200ms ease; }
+.spotify .eq i { width: 3px; height: 30%; background: var(--g); border-radius: 1px; display: block; }
+.spotify .sim { color: rgba(255, 255, 255, 0.4); bottom: 84px; }
+.spotify.playing .now { opacity: 1; }
+.spotify.playing .pp { background: var(--g); transform: scale(1.06); }
+.spotify.playing .pp .play { display: none; }
+.spotify.playing .pp .pause { display: block; }
+.spotify.playing .track b { width: 18%; animation: sim-progress 60s linear 1 forwards; background: var(--g); }
+.spotify.playing .eq { opacity: 1; }
+.spotify.playing .eq i { animation: sim-eq 900ms ease-in-out infinite alternate; }
+.spotify.playing .eq i:nth-child(1) { height: 55%; }
+.spotify.playing .eq i:nth-child(2) { height: 100%; animation-delay: -300ms; }
+.spotify.playing .eq i:nth-child(3) { height: 70%; animation-delay: -600ms; }
+.spotify.playing .eq i:nth-child(4) { height: 40%; animation-delay: -150ms; }
+@keyframes sim-progress { from { width: 2%; } to { width: 100%; } }
+@keyframes sim-eq { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+.spotify .eq i { transform-origin: 50% 100%; }
+
+/* the Dock */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  height: 58px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 18px;
+  background: var(--dock);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 0 0 0.5px var(--edge), inset 0 0.5px 0 var(--highlight);
+  z-index: 30;
+}
+.dock .tile2 { position: relative; width: 42px; height: 42px; border-radius: 10px; background: var(--tile); color: var(--tile-ink); display: grid; place-items: center; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 5px rgba(0, 0, 0, 0.14); }
+.dock .tile2 svg { width: 24px; height: 24px; }
+.dock .tile2::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--label); opacity: 0; transition: opacity 200ms ease; }
+.dock .tile2.running::after { opacity: 0.6; }
+.dock .tile2.launch { animation: sim-bounce 520ms cubic-bezier(0.3, 0.6, 0.4, 1) 1; }
+.dock .sep { width: 1px; height: 40px; background: var(--separator); }
+.dock .trash .paper { transition: opacity 260ms ease, transform 260ms ease; transform-origin: 50% 100%; }
+.dock .trash.empty .paper { opacity: 0; transform: scaleY(0.2); }
+@keyframes sim-bounce { 0%, 100% { transform: none; } 40% { transform: translateY(-12px); } }
+
+.hud-dock { position: absolute; left: 0; right: 0; bottom: 98px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+.hud-dock > * { pointer-events: auto; }
+.stage .fc-ring-layer { z-index: 50; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="name">OpenDive<small>interface preview</small></span>
+  <span class="seg" id="scenarios" role="group" aria-label="Scenario"></span>
+  <span class="spacer"></span>
+  <button class="plain" id="replay" type="button">Replay</button>
+  <span class="seg" id="theme" role="group" aria-label="Appearance">
+    <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-theme="light" aria-pressed="false">Light</button>
+    <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+  </span>
+</header>
+<div class="about"><span class="title" id="s-title"></span><span class="blurb" id="s-blurb"></span>
+  <span class="note" id="s-note">Replay of what the engine emitted (real policy, session and hands; scripted model scores; words at 2.5 per second) on a simulated desktop: the windows are drawings that react to the same events. The meter's voice level is synthesized from the word times. Nothing here runs anything.</span></div>
+<main class="main" id="main">
+  <div class="stage" id="stage">
+    <div class="wall"></div>
+    <div class="menubar" id="menubar"><b id="mb-app">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><span class="right">Simulated desktop</span></div>
+    <div id="desk"></div>
+    <div class="dock" id="dock"></div>
+    <div id="fastcu-ring" class="fc-ring-layer"></div>
+    <div class="hud-dock"><div id="fastcu-hud"></div></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>window.fastcu = { noAutoClock: true, noReady: true };</script>
+<script>
+// written by scripts/ui_record_demo.py from demo/*.json: do not edit (file:// pages cannot fetch JSON)
+window.FASTCU_DEMO_SCRIPTS = [
+{
+ "v": 1,
+ "name": "spotify",
+ "short": "Mid-sentence",
+ "title": "Acts mid-sentence, on the computer",
+ "blurb": "“open spotify and play some music”: Spotify opens at the word “spotify”, while the rest is still being said; the music starts at the end. The capsule only shows the words.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "open spotify and play some music"
+ ],
+ "duration": 6.559,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "open", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "spotify", "revised": false},
+  {"v": 1, "type": "action", "t": 1.503, "id": 1, "candidate": "app:Spotify", "kind": "app", "tier": "look", "label": "Open Spotify", "past": "Opened Spotify", "would": "Would open Spotify", "app": "Spotify", "rect": null, "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "rule:app", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.503, "action": 1, "word_to_action_ms": 3.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.503, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 2.283, "action": 1, "status": "done", "label": "Opened Spotify", "why": "", "reason": "", "ms": 480.0},
+  {"v": 1, "type": "state", "t": 2.283, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "word", "t": 2.583, "i": 2, "text": "and", "revised": false},
+  {"v": 1, "type": "step", "t": 2.943, "step": 1, "app": "Spotify", "candidates": 51, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 2.946, "i": 3, "text": "play", "revised": false},
+  {"v": 1, "type": "word", "t": 2.949, "i": 4, "text": "some", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "music", "revised": false},
+  {"v": 1, "type": "state", "t": 3.103, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 3.369, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 3.369, "id": 2, "candidate": "sys:play_pause", "kind": "system", "tier": "change", "label": "Play or pause media", "past": "Play or pause media", "would": "Would play or pause media", "app": "Spotify", "rect": null, "words": [2, 3, 4, 5], "trigger": 5, "own": true, "end_signal": null, "who": "2b:act", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 3.369, "action": 2, "word_to_action_ms": 269.0, "own": true},
+  {"v": 1, "type": "state", "t": 3.369, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 3.659, "action": 2, "status": "done", "label": "Play or pause media", "why": "", "reason": "", "ms": 250.0},
+  {"v": 1, "type": "state", "t": 3.659, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 3.959, "phase": "end", "utterance": "open spotify and play some music", "stopped": false},
+  {"v": 1, "type": "state", "t": 5.559, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 open           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 spotify        -> app:Spotify  (rule:app)  [gate closed, ACTED ON ITS OWN]  small 3 ms",
+  "  [done] open -a /Applications/Spotify.app [front app is 'Spotify']  (480 ms)",
+  "  [screen] Spotify: 51 candidates (capture 170 ms, encode 190 ms)",
+  "   1 and            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 play           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 some           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 music          -> sys:play_pause  (2b:act)  [gate open, 2B: sys:play_pause, ACTED ON ITS OWN]  small 3 ms  big 266 ms",
+  "  [done] Play or pause media (media: play)  (250 ms)"
+ ]
+},
+{
+ "v": 1,
+ "name": "typing",
+ "short": "Live typing",
+ "title": "Types where you are, as you speak",
+ "blurb": "The text appears in the document itself, about a word behind speech. Nothing is mirrored in the capsule: its orb becomes a caret while it types.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "type i will be there at five and bring the snacks"
+ ],
+ "duration": 8.474,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "TextEdit",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": true,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "type", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "TextEdit", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "i", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "route:type", "kind": "route", "tier": "change", "label": "Type text", "past": "Typed the text", "would": "Would type text", "app": "TextEdit", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 1.769, "action": 1, "phase": "start", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 1.769, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "will", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.177, "action": 1, "phase": "update", "text": "i", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "be", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.577, "action": 1, "phase": "update", "text": "i will", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "there", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.977, "action": 1, "phase": "update", "text": "i will be", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "at", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.377, "action": 1, "phase": "update", "text": "i will be there", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "five", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.777, "action": 1, "phase": "update", "text": "i will be there at", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "and", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.177, "action": 1, "phase": "update", "text": "i will be there at five", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 4.3, "i": 8, "text": "bring", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.58, "action": 1, "phase": "update", "text": "i will be there at five and", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 4.7, "i": 9, "text": "the", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.98, "action": 1, "phase": "update", "text": "i will be there at five and bring", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 5.1, "i": 10, "text": "snacks", "revised": false},
+  {"v": 1, "type": "typing", "t": 5.38, "action": 1, "phase": "update", "text": "i will be there at five and bring the", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 5.874, "action": 1, "phase": "update", "text": "i will be there at five and bring the snacks", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "timing", "t": 5.874, "action": 1, "word_to_action_ms": 774.0, "own": false},
+  {"v": 1, "type": "typing", "t": 5.874, "action": 1, "phase": "commit", "text": "i will be there at five and bring the snacks", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "result", "t": 5.874, "action": 1, "status": "done", "label": "Typed the text", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 5.874, "state": "listening", "prev": "typing"},
+  {"v": 1, "type": "command", "t": 5.874, "phase": "end", "utterance": "type i will be there at five and bring the snacks", "stopped": false},
+  {"v": 1, "type": "state", "t": 7.474, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] TextEdit: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 type           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 i              -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] start: type into the focused field of TextEdit",
+  "   3 will           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i",
+  "   4 be             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will",
+  "   5 there          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be",
+  "   6 at             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there",
+  "   7 five           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at",
+  "   8 and            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five",
+  "   9 bring          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and",
+  "  10 the            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and bring",
+  "  11 snacks         -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and bring the",
+  "  11 snacks         -> route:type  (2b:end) [end_of_speech, for 'type i will be there at five and bring the snacks']  [gate open, 2B: route:type, acted at the end signal (end_of_speech)]",
+  "  [typing] i will be there at five and bring the snacks",
+  "  [commit] (no Enter) 'i will be there at five and bring the snacks'"
+ ]
+},
+{
+ "v": 1,
+ "name": "ring",
+ "short": "On an element",
+ "title": "A ring where it presses",
+ "blurb": "“go back”: one soft ring pulses on the Back button as it is pressed. “make a new folder” is a menu item: no ring, the folder just appears.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "go back",
+  "make a new folder"
+ ],
+ "duration": 8.284,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "go", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "back", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "el:back-1", "kind": "element", "tier": "change", "label": "Press Back", "past": "Pressed Back", "would": "Would press Back", "app": "Finder", "rect": [330.0, 79.0, 30.0, 28.0], "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "2b:act", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.769, "action": 1, "word_to_action_ms": 269.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.769, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 1.779, "action": 1, "status": "done", "label": "Pressed Back", "why": "", "reason": "", "ms": 10.0},
+  {"v": 1, "type": "state", "t": 1.779, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 2.079, "phase": "end", "utterance": "go back", "stopped": false},
+  {"v": 1, "type": "command", "t": 3.679, "phase": "start"},
+  {"v": 1, "type": "word", "t": 3.679, "i": 0, "text": "make", "revised": false},
+  {"v": 1, "type": "step", "t": 4.039, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 4.079, "i": 1, "text": "a", "revised": false},
+  {"v": 1, "type": "word", "t": 4.479, "i": 2, "text": "new", "revised": false},
+  {"v": 1, "type": "word", "t": 4.879, "i": 3, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 4.882, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 5.148, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 5.379, "id": 2, "candidate": "menu:finder.file.new_folder", "kind": "menu", "tier": "change", "label": "Choose File › New Folder", "past": "Chose File › New Folder", "would": "Would choose File › New Folder", "app": "Finder", "rect": null, "words": [0, 1, 2, 3], "trigger": 3, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 5.379, "action": 2, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 5.379, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 5.384, "action": 2, "status": "done", "label": "Chose File › New Folder", "why": "", "reason": "", "ms": 5.0},
+  {"v": 1, "type": "state", "t": 5.384, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 5.684, "phase": "end", "utterance": "make a new folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 7.284, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 go             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 back           -> el:back-1  (2b:act)  [gate open, 2B: el:back-1, ACTED ON ITS OWN]  small 3 ms  big 266 ms",
+  "  [done] press button 'Back'  (10 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 make           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 a              -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 new            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 folder         -> wait  (2b:wait)  [gate open, 2B: menu:finder.file.new_folder]  small 3 ms  big 266 ms",
+  "   4 folder         -> menu:finder.file.new_folder  (2b:end) [end_of_speech, for 'make a new folder']  [gate open, 2B: menu:finder.file.new_folder, acted at the end signal (end_of_speech)]",
+  "  [done] menu File > New Folder  (5 ms)"
+ ]
+},
+{
+ "v": 1,
+ "name": "confirm",
+ "short": "Confirm",
+ "title": "Asks before risky actions",
+ "blurb": "Final-tier actions and anything typed into a terminal ask first, in a small card with the full text. The first is confirmed, the second cancelled: the typed command is removed and Return is never pressed.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "empty the trash",
+  "run git push origin main"
+ ],
+ "duration": 11.973,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": true,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "empty", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "trash", "revised": false},
+  {"v": 1, "type": "state", "t": 1.903, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 2.169, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 2.4, "id": 1, "candidate": "menu:finder.finder.empty_trash", "kind": "menu", "tier": "final", "label": "Choose Finder › Empty Trash…", "past": "Chose Finder › Empty Trash…", "would": "Would choose Finder › Empty Trash…", "app": "Finder", "rect": null, "words": [0, 1, 2], "trigger": 2, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 2.4, "action": 1, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 2.4, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "confirm", "t": 2.4, "id": 1, "action": 1, "what": "Choose Finder › Empty Trash…", "text": null, "reason": "This cannot be undone.", "asked": true},
+  {"v": 1, "type": "state", "t": 2.4, "state": "confirming", "prev": "acting"},
+  {"v": 1, "type": "confirm_result", "t": 3.8, "id": 1, "answer": "yes"},
+  {"v": 1, "type": "state", "t": 3.8, "state": "acting", "prev": "confirming"},
+  {"v": 1, "type": "result", "t": 3.805, "action": 1, "status": "done", "label": "Chose Finder › Empty Trash…", "why": "", "reason": "", "ms": 5.0},
+  {"v": 1, "type": "state", "t": 3.805, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 4.105, "phase": "end", "utterance": "empty the trash", "stopped": false},
+  {"v": 1, "type": "command", "t": 5.705, "phase": "start"},
+  {"v": 1, "type": "word", "t": 5.705, "i": 0, "text": "run", "revised": false},
+  {"v": 1, "type": "step", "t": 6.065, "step": 0, "app": "Terminal", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 6.105, "i": 1, "text": "git", "revised": false},
+  {"v": 1, "type": "state", "t": 6.108, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 6.374, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 6.374, "id": 2, "candidate": "route:terminal.run", "kind": "route", "tier": "final", "label": "Run in Terminal", "past": "Ran in Terminal", "would": "Would run in Terminal", "app": "Terminal", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 6.374, "action": 2, "phase": "start", "text": "", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 6.374, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 6.505, "i": 2, "text": "push", "revised": false},
+  {"v": 1, "type": "typing", "t": 6.782, "action": 2, "phase": "update", "text": "git", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 6.905, "i": 3, "text": "origin", "revised": false},
+  {"v": 1, "type": "typing", "t": 7.182, "action": 2, "phase": "update", "text": "git push", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 7.305, "i": 4, "text": "main", "revised": false},
+  {"v": 1, "type": "typing", "t": 7.582, "action": 2, "phase": "update", "text": "git push origin", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 7.813, "action": 2, "phase": "update", "text": "git push origin main", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "timing", "t": 7.813, "action": 2, "word_to_action_ms": 508.0, "own": false},
+  {"v": 1, "type": "confirm", "t": 7.813, "id": 2, "action": 2, "what": "Run in Terminal", "text": "git push origin main", "reason": "This cannot be undone.", "asked": true},
+  {"v": 1, "type": "state", "t": 7.813, "state": "confirming", "prev": "typing"},
+  {"v": 1, "type": "confirm_result", "t": 9.213, "id": 2, "answer": "no"},
+  {"v": 1, "type": "state", "t": 9.213, "state": "typing", "prev": "confirming"},
+  {"v": 1, "type": "result", "t": 9.213, "action": 2, "status": "declined", "label": "Cancelled: run in Terminal", "why": "you said no", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "typing", "t": 9.373, "action": 2, "phase": "cancel", "text": "", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 20, "reason": ""},
+  {"v": 1, "type": "state", "t": 9.373, "state": "listening", "prev": "typing"},
+  {"v": 1, "type": "command", "t": 9.373, "phase": "end", "utterance": "run git push origin main", "stopped": false},
+  {"v": 1, "type": "state", "t": 10.973, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 empty          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 trash          -> wait  (2b:wait)  [gate open, 2B: menu:finder.finder.empty_trash]  small 3 ms  big 266 ms",
+  "   3 trash          -> menu:finder.finder.empty_trash  (2b:end) [end_of_speech, for 'empty the trash']  [gate open, 2B: menu:finder.finder.empty_trash, acted at the end signal (end_of_speech)]",
+  "  [done] menu Finder > Empty Trash…  (5 ms)",
+  "  [screen] Terminal: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 run            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 git            -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] start: Terminal: type at the prompt",
+  "   3 push           -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git",
+  "   4 origin         -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git push",
+  "   5 main           -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git push origin",
+  "   5 main           -> route:terminal.run  (2b:end) [end_of_speech, for 'run git push origin main']  [gate open, 2B: route:terminal.run, acted at the end signal (end_of_speech)]",
+  "  [typing] git push origin main",
+  "  [declined] the typed text is removed",
+  "  [cancel] removed 20 characters (declined)"
+ ]
+},
+{
+ "v": 1,
+ "name": "failure",
+ "short": "Failure",
+ "title": "Says why in one line when it cannot",
+ "blurb": "Spotify opens, but Do Not Disturb has no public switch; there is no folder called taxes. One line takes the caption's place for a few seconds and goes.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "open spotify and turn on do not disturb",
+  "go to the taxes folder"
+ ],
+ "duration": 10.7,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "open", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "spotify", "revised": false},
+  {"v": 1, "type": "action", "t": 1.503, "id": 1, "candidate": "app:Spotify", "kind": "app", "tier": "look", "label": "Open Spotify", "past": "Opened Spotify", "would": "Would open Spotify", "app": "Spotify", "rect": null, "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "rule:app", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 1.503, "action": 1, "word_to_action_ms": 3.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.503, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 2.283, "action": 1, "status": "done", "label": "Opened Spotify", "why": "", "reason": "", "ms": 480.0},
+  {"v": 1, "type": "state", "t": 2.283, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "word", "t": 2.583, "i": 2, "text": "and", "revised": false},
+  {"v": 1, "type": "step", "t": 2.943, "step": 1, "app": "Spotify", "candidates": 51, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 2.946, "i": 3, "text": "turn", "revised": false},
+  {"v": 1, "type": "word", "t": 2.949, "i": 4, "text": "on", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "do", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "not", "revised": false},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "disturb", "revised": false},
+  {"v": 1, "type": "state", "t": 3.903, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 4.169, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 4.4, "id": 2, "candidate": "sys:do_not_disturb", "kind": "system", "tier": "change", "label": "Turn Do Not Disturb on or off", "past": "Turned Do Not Disturb on or off", "would": "Would turn Do Not Disturb on or off", "app": "Spotify", "rect": null, "words": [2, 3, 4, 5, 6, 7], "trigger": 7, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 4.4, "action": 2, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 4.4, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 4.4, "action": 2, "status": "unsupported", "label": "Can’t turn Do Not Disturb on or off yet", "why": "no public API", "reason": "no public API; a Shortcuts shortcut could do it (owner's choice)", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 4.4, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 4.4, "phase": "end", "utterance": "open spotify and turn on do not disturb", "stopped": false},
+  {"v": 1, "type": "command", "t": 6.0, "phase": "start"},
+  {"v": 1, "type": "word", "t": 6.0, "i": 0, "text": "go", "revised": false},
+  {"v": 1, "type": "step", "t": 6.36, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 6.4, "i": 1, "text": "to", "revised": false},
+  {"v": 1, "type": "word", "t": 6.8, "i": 2, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 7.2, "i": 3, "text": "taxes", "revised": false},
+  {"v": 1, "type": "word", "t": 7.6, "i": 4, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 7.603, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 7.869, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 8.1, "id": 3, "candidate": "route:finder.go_to_folder", "kind": "route", "tier": "look", "label": "Go to taxes folder", "past": "Went to taxes folder", "would": "Would go to taxes folder", "app": "Finder", "rect": null, "words": [0, 1, 2, 3, 4], "trigger": 4, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 8.1, "action": 3, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 8.1, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 8.1, "action": 3, "status": "failed", "label": "Couldn’t go to taxes folder", "why": "no folder named 'taxes folder' in the home folder", "reason": "no folder named 'taxes folder' in the home folder", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 8.1, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 8.1, "phase": "end", "utterance": "go to the taxes folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 9.7, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 open           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 spotify        -> app:Spotify  (rule:app)  [gate closed, ACTED ON ITS OWN]  small 3 ms",
+  "  [done] open -a /Applications/Spotify.app [front app is 'Spotify']  (480 ms)",
+  "  [screen] Spotify: 51 candidates (capture 170 ms, encode 190 ms)",
+  "   1 and            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 turn           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 on             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 do             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 not            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   6 disturb        -> wait  (2b:wait)  [gate open, 2B: sys:do_not_disturb]  small 3 ms  big 266 ms",
+  "   6 disturb        -> sys:do_not_disturb  (2b:end) [end_of_speech, for 'and turn on do not disturb']  [gate open, 2B: sys:do_not_disturb, acted at the end signal (end_of_speech)]",
+  "  [unsupported] Turn Do Not Disturb on or off: no public API; a Shortcuts shortcut could do it (owner's choice)  (0 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 go             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 to             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 taxes          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 folder         -> wait  (2b:wait)  [gate open, 2B: route:finder.go_to_folder]  small 3 ms  big 266 ms",
+  "   5 folder         -> route:finder.go_to_folder  (2b:end) [end_of_speech, for 'go to the taxes folder']  [gate open, 2B: route:finder.go_to_folder, acted at the end signal (end_of_speech)]",
+  "  [slots] {'path': 'taxes folder'} (heuristic)",
+  "  [failed] open the folder 'taxes folder' in Finder: no folder named 'taxes folder' in the home folder  (0 ms)"
+ ]
+},
+{
+ "v": 1,
+ "name": "wrong-start",
+ "short": "Taken back",
+ "title": "A wrong start, taken back",
+ "blurb": "Typing starts at “type out a”; by the end it is clear this needs reasoning, so the typed text is removed from the document and the request is handed off (Local only: nothing is sent).",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "type out a reply to the last email"
+ ],
+ "duration": 7.184,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "TextEdit",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": true,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "type", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "TextEdit", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "out", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "route:type", "kind": "route", "tier": "change", "label": "Type text", "past": "Typed the text", "would": "Would type text", "app": "TextEdit", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 1.769, "action": 1, "phase": "start", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 1.769, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "a", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.177, "action": 1, "phase": "update", "text": "out", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "reply", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.577, "action": 1, "phase": "update", "text": "out a", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "to", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.977, "action": 1, "phase": "update", "text": "out a reply", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "the", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.377, "action": 1, "phase": "update", "text": "out a reply to", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "last", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.777, "action": 1, "phase": "update", "text": "out a reply to the", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "email", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.177, "action": 1, "phase": "update", "text": "out a reply to the last", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 4.584, "action": 1, "phase": "cancel", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 23, "reason": ""},
+  {"v": 1, "type": "state", "t": 4.584, "state": "handed_off", "prev": "typing"},
+  {"v": 1, "type": "handoff", "t": 4.584, "text": "type out a reply to the last email", "connected": false, "route": "local", "note": "Needs the online agent. Local only is on."},
+  {"v": 1, "type": "command", "t": 4.584, "phase": "end", "utterance": "type out a reply to the last email", "stopped": false},
+  {"v": 1, "type": "state", "t": 4.584, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 6.184, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] TextEdit: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 type           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 out            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] start: type into the focused field of TextEdit",
+  "   3 a              -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out",
+  "   4 reply          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a",
+  "   5 to             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply",
+  "   6 the            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to",
+  "   7 last           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to the",
+  "   8 email          -> wait  (2b:abstain-wait)  [gate open, 2B: wait]  small 3 ms  big 266 ms",
+  "  [typing] out a reply to the last",
+  "   8 email          -> @handoff  (2b:end) [end_of_speech, for 'type out a reply to the last email']  [gate open, 2B: wait, @handoff at the end signal (end_of_speech)]",
+  "  [cancel] removed 23 characters (the step ended with @handoff)",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] the reasoning agent would get: 'type out a reply to the last email' (not integrated yet)"
+ ]
+},
+{
+ "v": 1,
+ "name": "show-me",
+ "short": "Show me",
+ "title": "Show me: points, does nothing",
+ "blurb": "The dry-run mode (a tag in the capsule): the ring stays on what it would press, with a label; actions with nothing to point at are said in one line. A risky one says it would ask first.",
+ "mode": "show",
+ "wps": 2.5,
+ "lines": [
+  "go back",
+  "open spotify",
+  "empty the trash"
+ ],
+ "duration": 10.0,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "show", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "go", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "back", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "el:back-1", "kind": "element", "tier": "change", "label": "Press Back", "past": "Pressed Back", "would": "Would press Back", "app": "Finder", "rect": [330.0, 79.0, 30.0, 28.0], "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "2b:act", "mode": "show"},
+  {"v": 1, "type": "timing", "t": 1.769, "action": 1, "word_to_action_ms": 269.0, "own": true},
+  {"v": 1, "type": "state", "t": 1.769, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 1.769, "action": 1, "status": "dry_run", "label": "Would press Back", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 2.0, "phase": "end", "utterance": "go back", "stopped": false},
+  {"v": 1, "type": "command", "t": 3.6, "phase": "start"},
+  {"v": 1, "type": "word", "t": 3.6, "i": 0, "text": "open", "revised": false},
+  {"v": 1, "type": "step", "t": 3.96, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 4.0, "i": 1, "text": "spotify", "revised": false},
+  {"v": 1, "type": "action", "t": 4.003, "id": 2, "candidate": "app:Spotify", "kind": "app", "tier": "look", "label": "Open Spotify", "past": "Opened Spotify", "would": "Would open Spotify", "app": "Spotify", "rect": null, "words": [0, 1], "trigger": 1, "own": true, "end_signal": null, "who": "rule:app", "mode": "show"},
+  {"v": 1, "type": "timing", "t": 4.003, "action": 2, "word_to_action_ms": 3.0, "own": true},
+  {"v": 1, "type": "state", "t": 4.003, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "result", "t": 4.003, "action": 2, "status": "dry_run", "label": "Would open Spotify", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 4.003, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 4.5, "phase": "end", "utterance": "open spotify", "stopped": false},
+  {"v": 1, "type": "command", "t": 6.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 6.1, "i": 0, "text": "empty", "revised": false},
+  {"v": 1, "type": "step", "t": 6.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 6.5, "i": 1, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 6.9, "i": 2, "text": "trash", "revised": false},
+  {"v": 1, "type": "state", "t": 6.903, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 7.169, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 7.4, "id": 3, "candidate": "menu:finder.finder.empty_trash", "kind": "menu", "tier": "final", "label": "Choose Finder › Empty Trash…", "past": "Chose Finder › Empty Trash…", "would": "Would choose Finder › Empty Trash…", "app": "Finder", "rect": null, "words": [0, 1, 2], "trigger": 2, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "show"},
+  {"v": 1, "type": "timing", "t": 7.4, "action": 3, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 7.4, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "confirm", "t": 7.4, "id": 1, "action": 3, "what": "Choose Finder › Empty Trash…", "text": null, "reason": "This cannot be undone.", "asked": false},
+  {"v": 1, "type": "result", "t": 7.4, "action": 3, "status": "dry_run", "label": "Would choose Finder › Empty Trash…", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 7.4, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 7.4, "phase": "end", "utterance": "empty the trash", "stopped": false},
+  {"v": 1, "type": "state", "t": 9.0, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 go             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 back           -> el:back-1  (2b:act)  [gate open, 2B: el:back-1, ACTED ON ITS OWN]  small 3 ms  big 266 ms",
+  "  [dry_run] press button 'Back'  (0 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 open           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 spotify        -> app:Spotify  (rule:app)  [gate closed, ACTED ON ITS OWN]  small 3 ms",
+  "  [dry_run] open -a /Applications/Spotify.app  (0 ms)",
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 empty          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 trash          -> wait  (2b:wait)  [gate open, 2B: menu:finder.finder.empty_trash]  small 3 ms  big 266 ms",
+  "   3 trash          -> menu:finder.finder.empty_trash  (2b:end) [end_of_speech, for 'empty the trash']  [gate open, 2B: menu:finder.finder.empty_trash, acted at the end signal (end_of_speech)]",
+  "  confirm: menu Finder > Empty Trash… -- irreversible (final tier)?  (dry run: not asked)",
+  "  [dry_run] menu Finder > Empty Trash…  (0 ms)"
+ ]
+},
+{
+ "v": 1,
+ "name": "handoff",
+ "short": "Hand-off",
+ "title": "Hands off what needs reasoning",
+ "blurb": "“plan my week” is not one step on the screen: it needs the online agent. Local only is on (the default), so nothing is sent anywhere and one line says so.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "plan my week and book dinner on friday"
+ ],
+ "duration": 7.0,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "handoff_mode", "t": 0.0, "mode": "local", "available": true, "label": "claude-opus-5-5 · Anthropic API", "why": ""},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "plan", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "my", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "week", "revised": false},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "and", "revised": false},
+  {"v": 1, "type": "state", "t": 2.3, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 2.566, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "state", "t": 2.566, "state": "handed_off", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "book", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "dinner", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "on", "revised": false},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "friday", "revised": false},
+  {"v": 1, "type": "handoff", "t": 4.4, "text": "plan my week and book dinner on friday", "connected": false, "route": "local", "note": "Needs the online agent. Local only is on."},
+  {"v": 1, "type": "command", "t": 4.4, "phase": "end", "utterance": "plan my week and book dinner on friday", "stopped": false},
+  {"v": 1, "type": "state", "t": 4.4, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 6.0, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 plan           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 my             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 week           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 week           -> @handoff  (2b:end) [connective, for 'plan my week']  [gate closed, 2B: wait, @handoff at the end signal (connective)]  big 266 ms",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] needs the online agent; local only is on, nothing was sent: 'plan my week and book dinner on friday'"
+ ]
+},
+{
+ "v": 1,
+ "name": "handoff-act",
+ "short": "Online",
+ "title": "Online hand-off (scripted model)",
+ "blurb": "With the online hand-off on, the request goes to the online model with a screenshot. The capsule shows “Online” and the current step; the work is seen in Finder. Cmd-Delete always asks first, whatever the model does. Here it is confirmed.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "clean up the screenshots in this folder"
+ ],
+ "duration": 20.434,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "Scripted: the online model here is a fake client answering with fixed turns (no request is made); the agent loop, its gates and the HUD are real.",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "handoff_mode", "t": 0.0, "mode": "online", "available": true, "label": "claude-opus-5-5 · Anthropic API", "why": ""},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "clean", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "up", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "screenshots", "revised": false},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "in", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "this", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 4.0, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "handed_off", "prev": "listening"},
+  {"v": 1, "type": "handoff", "t": 4.266, "text": "clean up the screenshots in this folder", "connected": true, "route": "online", "note": ""},
+  {"v": 1, "type": "agent", "t": 4.266, "phase": "start", "label": "claude-opus-5-5 · Anthropic API", "mode": "act", "text": "", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "state", "t": 4.266, "state": "acting", "prev": "handed_off"},
+  {"v": 1, "type": "agent", "t": 6.666, "phase": "plan", "label": "claude-opus-5-5 · Anthropic API", "mode": "act", "text": "I'll search this folder for screenshots, select them all and move them to the Trash.", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "action", "t": 6.666, "id": 1, "candidate": "agent:1", "kind": "agent", "tier": null, "label": "Click in Finder", "past": "Clicked in Finder", "would": "Would click in Finder", "app": "Finder", "rect": [897.0, 79.0, 28.0, 28.0], "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "act"},
+  {"v": 1, "type": "result", "t": 6.706, "action": 1, "status": "done", "label": "Clicked in Finder", "why": "", "reason": "", "ms": 40.0},
+  {"v": 1, "type": "action", "t": 9.106, "id": 2, "candidate": "agent:2", "kind": "agent", "tier": null, "label": "Type “Screenshot”", "past": "Typed “Screenshot”", "would": "Would type “Screenshot”", "app": "Finder", "rect": null, "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "act"},
+  {"v": 1, "type": "result", "t": 9.114, "action": 2, "status": "done", "label": "Typed “Screenshot”", "why": "", "reason": "", "ms": 8.0},
+  {"v": 1, "type": "action", "t": 9.114, "id": 3, "candidate": "agent:3", "kind": "agent", "tier": null, "label": "Press Return", "past": "Pressed Return", "would": "Would press Return", "app": "Finder", "rect": null, "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "act"},
+  {"v": 1, "type": "result", "t": 9.154, "action": 3, "status": "done", "label": "Pressed Return", "why": "", "reason": "", "ms": 40.0},
+  {"v": 1, "type": "action", "t": 11.554, "id": 4, "candidate": "agent:4", "kind": "agent", "tier": null, "label": "Press Cmd+A", "past": "Pressed Cmd+A", "would": "Would press Cmd+A", "app": "Finder", "rect": null, "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "act"},
+  {"v": 1, "type": "result", "t": 11.594, "action": 4, "status": "done", "label": "Pressed Cmd+A", "why": "", "reason": "", "ms": 40.0},
+  {"v": 1, "type": "action", "t": 13.994, "id": 5, "candidate": "agent:5", "kind": "agent", "tier": null, "label": "Press Cmd+Delete", "past": "Pressed Cmd+Delete", "would": "Would press Cmd+Delete", "app": "Finder", "rect": null, "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "act"},
+  {"v": 1, "type": "confirm", "t": 13.994, "id": 1, "action": 5, "what": "Press Cmd+Delete", "text": null, "reason": "Cmd-Delete moves the selection to the Trash, or deletes in some apps.", "asked": true},
+  {"v": 1, "type": "state", "t": 13.994, "state": "confirming", "prev": "acting"},
+  {"v": 1, "type": "confirm_result", "t": 15.394, "id": 1, "answer": "yes"},
+  {"v": 1, "type": "state", "t": 15.394, "state": "acting", "prev": "confirming"},
+  {"v": 1, "type": "result", "t": 15.434, "action": 5, "status": "done", "label": "Pressed Cmd+Delete", "why": "", "reason": "", "ms": 40.0},
+  {"v": 1, "type": "agent", "t": 17.834, "phase": "end", "label": "claude-opus-5-5 · Anthropic API", "mode": "act", "text": "Moved the screenshots in Downloads to the Trash.", "status": "done", "steps": 5, "calls": 5, "input_tokens": 18000, "output_tokens": 450},
+  {"v": 1, "type": "state", "t": 17.834, "state": "handed_off", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 17.834, "phase": "end", "utterance": "clean up the screenshots in this folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 17.834, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 19.434, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 clean          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 up             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 screenshots    -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 in             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   6 this           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> @handoff  (2b:end) [end_of_speech, for 'clean up the screenshots in this folder']  [gate closed, 2B: wait, @handoff at the end signal (end_of_speech)]  big 266 ms",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] to the online agent (claude-opus-5-5 · Anthropic API; Act): 'clean up the screenshots in this folder'",
+  "  [online] claude-opus-5-5 · Anthropic API: Act",
+  "  [online] plan: I'll search this folder for screenshots, select them all and move them to the Trash.",
+  "  [online] done: Moved the screenshots in Downloads to the Trash.  (5 steps, 5 model calls, tokens in 18000 / out 450)"
+ ]
+},
+{
+ "v": 1,
+ "name": "handoff-show",
+ "short": "Online: Show me",
+ "title": "Online hand-off in Show me (scripted model)",
+ "blurb": "In Show me the online model's first action is pointed at and nothing is done.",
+ "mode": "show",
+ "wps": 2.5,
+ "lines": [
+  "clean up the screenshots in this folder"
+ ],
+ "duration": 9.266,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "Scripted: the online model here is a fake client answering with fixed turns (no request is made); the agent loop, its gates and the HUD are real.",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "show", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "handoff_mode", "t": 0.0, "mode": "online", "available": true, "label": "claude-opus-5-5 · Anthropic API", "why": ""},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "clean", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "up", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "screenshots", "revised": false},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "in", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "this", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "folder", "revised": false},
+  {"v": 1, "type": "state", "t": 4.0, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "state", "t": 4.266, "state": "handed_off", "prev": "listening"},
+  {"v": 1, "type": "handoff", "t": 4.266, "text": "clean up the screenshots in this folder", "connected": true, "route": "online", "note": ""},
+  {"v": 1, "type": "agent", "t": 4.266, "phase": "start", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "state", "t": 4.266, "state": "thinking", "prev": "handed_off"},
+  {"v": 1, "type": "agent", "t": 6.666, "phase": "plan", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "I'll search this folder for screenshots, select them all and move them to the Trash.", "status": null, "steps": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0},
+  {"v": 1, "type": "action", "t": 6.666, "id": 1, "candidate": "agent:1", "kind": "agent", "tier": null, "label": "Click in Finder", "past": "Clicked in Finder", "would": "Would click in Finder", "app": "Finder", "rect": [897.0, 79.0, 28.0, 28.0], "words": [], "trigger": null, "own": false, "end_signal": null, "who": "agent", "mode": "show"},
+  {"v": 1, "type": "state", "t": 6.666, "state": "acting", "prev": "thinking"},
+  {"v": 1, "type": "result", "t": 6.666, "action": 1, "status": "dry_run", "label": "Would click in Finder", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 6.666, "state": "thinking", "prev": "acting"},
+  {"v": 1, "type": "agent", "t": 6.666, "phase": "end", "label": "claude-opus-5-5 · Anthropic API", "mode": "show", "text": "Nothing was done. Act lets it run", "status": "shown", "steps": 1, "calls": 1, "input_tokens": 2400, "output_tokens": 90},
+  {"v": 1, "type": "state", "t": 6.666, "state": "handed_off", "prev": "thinking"},
+  {"v": 1, "type": "command", "t": 6.666, "phase": "end", "utterance": "clean up the screenshots in this folder", "stopped": false},
+  {"v": 1, "type": "state", "t": 6.666, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 8.266, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 clean          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 up             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   4 screenshots    -> wait  (gate)  [gate closed]  small 3 ms",
+  "   5 in             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   6 this           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> wait  (gate)  [gate closed]  small 3 ms",
+  "   7 folder         -> @handoff  (2b:end) [end_of_speech, for 'clean up the screenshots in this folder']  [gate closed, 2B: wait, @handoff at the end signal (end_of_speech)]  big 266 ms",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] to the online agent (claude-opus-5-5 · Anthropic API; Show me): 'clean up the screenshots in this folder'",
+  "  [online] claude-opus-5-5 · Anthropic API: Show me (plan and first action only)",
+  "  [online] plan: I'll search this folder for screenshots, select them all and move them to the Trash.",
+  "  [online] shown: Nothing was done. Act lets it run  (1 step, 1 model call, tokens in 2400 / out 90)"
+ ]
+}
+];
+</script>
+<script>
+/* OpenDive HUD v4 (Frosted): a frosted capsule (level meter + a one-line caption) and, only when one is needed, a compact
+   confirmation card above it. Driven only by engine events. The computer is the stage: what an action does
+   is seen in the app it acts on (and as a ring at its target, ring.js), not listed here.
+
+     window.fastcu.onEvent(e)     the engine (or the demo player) calls this for every event (fastcu/ui/events.py)
+     window.fastcu.send(cmd)      the page's only way out: one command dict, through the bridge:
+                                    WKWebView: window.webkit.messageHandlers.fastcu.postMessage(cmd)
+                                    otherwise: window.fastcu.bridge(cmd) if set (the demo), else dropped
+     window.fastcu.listen(fn)     other parts of the page (the ring) get every event too
+     window.fastcu.tick(ms)       time, for the few delayed things (lingering, clearing); real time by default,
+                                  the demo drives it with a virtual clock (fastcu.useVirtualClock())
+     window.fastcu.typeInput()    the Mac shell (type shortcut, menu): turn the caption into the text field
+
+   No network requests, no external code. Nothing here confirms anything on its own: a confirmation is answered
+   only by the person (button, Return, Escape) and the card has no timer. */
+(function () {
+  "use strict";
+  var fastcu = (window.fastcu = window.fastcu || {});
+  var V = 1;
+
+  // ------------------------------------------------------------------ time
+  var tasks = [];
+  var nowMs = 0;
+  var timer = null;
+  fastcu.now = function () { return nowMs; };
+  fastcu.later = function (ms, fn) { var t = { at: nowMs + ms, fn: fn }; tasks.push(t); return t; };
+  fastcu.cancel = function (t) { if (t) t.fn = null; };
+  fastcu.tick = function (ms) {             // each due task runs at its own time: what it schedules follows from there
+    for (var guard = 0; guard < 1000; guard++) {
+      var due = null, k = -1;
+      for (var i = 0; i < tasks.length; i++) {
+        if (tasks[i].at <= ms && (due === null || tasks[i].at < due.at)) { due = tasks[i]; k = i; }
+      }
+      if (!due) break;
+      tasks.splice(k, 1);
+      if (due.at > nowMs) nowMs = due.at;
+      if (due.fn) due.fn();
+    }
+    if (ms > nowMs) nowMs = ms;
+  };
+  function realClock() {
+    var t0 = performance.now() - nowMs;
+    timer = setInterval(function () { fastcu.tick(performance.now() - t0); }, 30);
+  }
+  fastcu.useVirtualClock = function () { if (timer) clearInterval(timer); timer = null; };
+
+  // ------------------------------------------------------------------ bridge
+  var listeners = [];
+  fastcu.listen = function (fn) { listeners.push(fn); };
+  fastcu.send = function (cmd) {
+    var c = Object.assign({ v: V }, cmd);
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fastcu) {
+        window.webkit.messageHandlers.fastcu.postMessage(c);
+      } else if (typeof fastcu.bridge === "function") {
+        fastcu.bridge(c);
+      }
+    } catch (err) { /* the bridge is gone: nothing else to do */ }
+    return c;
+  };
+  fastcu.onEvent = function (e) {
+    if (typeof e === "string") e = JSON.parse(e);
+    if (!e || e.v !== V || !e.type) return;
+    if (hud) hud.handle(e);
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](e); } catch (err) { if (window.console) console.error(err); }
+    }
+  };
+
+  // ------------------------------------------------------------------ helpers
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function text(tag, cls, s) { var n = el(tag, cls); n.textContent = s; return n; }
+  // an address, a URL or a path keeps its case ("sam@example.com" is not "Sam@example.com")
+  function cap(s) { return s && !/[@/]|^[a-z0-9-]+\.[a-z]{2,}\b/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function lower(s) { return s && /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function brief(s) { var i = s.lastIndexOf(" › "); return i >= 0 ? s.slice(i + 3) : lower(s); }   // "Choose Finder › Empty Trash…"
+  function clip(s, n) { s = String(s || ""); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+$/, "") + "…"; }
+  var MSG_MS = 3000, MSG_MIN_MS = 1400, MSG_BEAT_MS = 1400, HIDE_MS = 260, CAPTION_HOLD_MS = 1600;
+  var LOCAL_NOTE = "Needs the online agent. Local only is on.";
+  var AGENT_END = { done: "Done", shown: "Shown, nothing done", stopped: "Stopped", declined: "Cancelled",
+                    limit: "Stopped at the limit", refused: "The model declined", max_tokens: "Answer cut off",
+                    failed: "Couldn’t finish" };
+
+  // ------------------------------------------------------------------ the HUD
+  function HUD(mount) {
+    this.mount = mount;
+    this.mode = "act";
+    this.voice = true;                     // hello.voice === false: typed input only
+    this.state = "idle";
+    this.shownState = "idle";
+    this.words = [];
+    this.actions = {};
+    this.card = null;
+    this.inCommand = false;
+    this.lastEsc = -1e9;
+    this.msg = null;                       // the one-line message that has the caption's place now
+    this.queue = [];                       // messages waiting for it
+    this.sticky = null;                    // the online agent's current step (stays until the agent is done)
+    this.agent = null;
+    this.typeMode = false;
+    this.shown = false;                    // on screen (the shell hides its panel when false)
+    this.seen = {};                        // error messages already shown (the shell repeats its notices)
+    this.build();
+  }
+
+  HUD.prototype.build = function () {
+    var root = el("div", "fc-hud");
+    root.setAttribute("role", "group");
+    root.setAttribute("aria-label", "OpenDive");
+    root.setAttribute("data-visible", "false");
+    root.innerHTML =
+      '<div class="fc-card-wrap"><div class="fc-card fc-surface" role="alertdialog" aria-modal="false"></div></div>' +
+      '<div class="fc-cap fc-surface" data-state="idle" data-line="caption">' +
+      '  <div class="fc-orb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '  <div class="fc-line"><div class="fc-words"></div><div class="fc-ph"></div><div class="fc-msg"></div>' +
+      '    <input class="fc-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" ' +
+      '       aria-label="Type a command" placeholder="Type a command" tabindex="-1"></div>' +
+      '  <span class="fc-tag" hidden></span>' +
+      '  <button class="fc-stop" type="button" title="Stop" aria-label="Stop"><i></i></button>' +
+      '  <div class="fc-sr" aria-live="polite"></div>' +
+      '</div>';
+    this.mount.appendChild(root);
+    var q = function (s) { return root.querySelector(s); };
+    this.root = root;
+    this.cap = q(".fc-cap");
+    this.orb = q(".fc-orb");
+    this.line = q(".fc-line");
+    this.wordsEl = q(".fc-words");
+    this.phEl = q(".fc-ph");
+    this.msgEl = q(".fc-msg");
+    this.input = q(".fc-input");
+    this.tagEl = q(".fc-tag");
+    this.stopBtn = q(".fc-stop");
+    this.live = q(".fc-sr");
+    this.cardWrap = q(".fc-card-wrap");
+    this.cardEl = q(".fc-card");
+    var self = this;
+    this.stopBtn.addEventListener("click", function (ev) { ev.stopPropagation(); fastcu.send({ cmd: "stop" }); });
+    this.cap.addEventListener("click", function (ev) {
+      if (ev.target.closest(".fc-stop")) return;
+      self.enterType();
+    });
+    this.input.addEventListener("keydown", function (ev) { self.onInputKey(ev); });
+    // the Mac shell lets its panel be the key window only while it needs the keyboard (this field, the card)
+    this.input.addEventListener("focus", function () { self.reportFocus(true); });
+    this.input.addEventListener("blur", function () { self.reportFocus(false); if (self.voice) self.leaveType(); });
+    document.addEventListener("keydown", function (ev) { self.onKey(ev); });
+    this.sync();
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { self.reportLayout(); }).observe(root);
+    }
+  };
+
+  // -- for the Mac shell: the size and rounded shapes of what is drawn, and whether anything is on screen
+  HUD.prototype.reportLayout = function () {
+    if (!document.documentElement.classList.contains("fc-native")) return;
+    var root = this.root, surfaces = [];
+    var parts = [this.cap, this.cardWrap.classList.contains("open") ? this.cardEl : null];
+    parts.forEach(function (n) {             // layout boxes (offset*), not the boxes of a transition in flight
+      if (!n || n.offsetHeight <= 1) return;
+      var rad = Math.min(parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0, n.offsetHeight / 2);   // the glass piece's corner radius
+      surfaces.push([n.offsetLeft - root.offsetLeft, n.offsetTop - root.offsetTop, n.offsetWidth, n.offsetHeight, rad]);
+    });
+    var r = { width: root.offsetWidth, height: root.offsetHeight };
+    fastcu.send({ cmd: "layout", width: Math.ceil(r.width), height: Math.ceil(r.height), surfaces: this.shown ? surfaces : [],
+                  visible: this.shown });
+  };
+
+  HUD.prototype.reportFocus = function (on) {
+    if (document.documentElement.classList.contains("fc-native")) fastcu.send({ cmd: "focus", on: on });
+  };
+
+  // ------------------------------------------------------------------ typed input (Spotlight-like)
+  // The caption becomes a text field; Return sends the whole command (its words, then the end); Escape
+  // leaves the field. The words are sent together on purpose: once fastcu starts acting the keyboard goes
+  // back to the front app, so a command sent word by word could lose its tail to that app.
+  HUD.prototype.enterType = function () {
+    if (this.card) return;
+    if (!this.typeMode) { this.typeMode = true; this.sync(); }
+    if (document.activeElement !== this.input) { try { this.input.focus({ preventScroll: true }); } catch (err) { this.input.focus(); } }
+  };
+
+  HUD.prototype.leaveType = function () {
+    if (!this.typeMode) return;
+    this.typeMode = false;
+    this.input.value = "";
+    if (document.activeElement === this.input) this.input.blur();
+    this.sync();
+  };
+
+  HUD.prototype.onInputKey = function (ev) {
+    if (ev.key !== "Enter" || ev.isComposing) return;
+    ev.preventDefault();
+    if (this.card) return;                 // Return answers the card (onKey), never sends a command under it
+    var v = this.input.value.trim();
+    ev.stopPropagation();
+    if (!v) return;
+    fastcu.send({ cmd: "word", text: v });
+    fastcu.send({ cmd: "end" });
+    this.input.value = "";
+    if (this.voice) this.leaveType(); else this.input.blur();
+  };
+
+  HUD.prototype.onKey = function (ev) {
+    if (ev.repeat) return;
+    if (ev.key === "Escape") {
+      var t = fastcu.now();
+      if (this.card) this.answer("no");
+      else if (this.typeMode || document.activeElement === this.input) {
+        var quiet = !this.voice && !this.inCommand && (this.state === "listening" || this.state === "idle");
+        if (this.voice) this.leaveType(); else { this.input.value = ""; this.input.blur(); }
+        if (quiet) fastcu.send({ cmd: "listen", on: false });   // typed input only: Escape puts the capsule away
+      }
+      if (t - this.lastEsc < 500) { fastcu.send({ cmd: "stop" }); this.lastEsc = -1e9; } else this.lastEsc = t;
+      ev.preventDefault();
+    } else if (ev.key === "Enter" && this.card && this.card.armed) {
+      ev.preventDefault();
+      this.answer("yes");
+    }
+  };
+
+  // ------------------------------------------------------------------ events
+  HUD.prototype.handle = function (e) {
+    var f = this["on_" + e.type];
+    if (f) { f.call(this, e); this.sync(); }
+  };
+
+  HUD.prototype.on_hello = function (e) {
+    this.clearWords();
+    this.closeCard();
+    this.actions = {};
+    this.queue = [];
+    this.endMsg(true);
+    this.sticky = this.agent = null;
+    this.inCommand = false;
+    this.mode = e.mode;
+    this.voice = e.voice !== false;
+    this.seen = {};
+    this.helloAt = fastcu.now();
+    if (this.typeMode && this.voice) this.leaveType();
+  };
+
+  HUD.prototype.on_mode = function (e) {
+    if (!e.pending) this.mode = e.mode;
+  };
+
+  HUD.prototype.on_state = function (e) {
+    var self = this, prev = this.state;
+    this.state = e.state;
+    fastcu.cancel(this.stateTask);
+    if (e.state === "stopped") {
+      var busy = this.inCommand || this.card || this.agent || this.msg || /acting|typing|thinking|confirming/.test(prev);
+      var typed = this.typingLive;
+      this.queue = [];
+      this.endMsg(true);
+      this.sticky = this.agent = null;
+      this.closeCard();
+      this.clearWords();
+      if (busy) this.message("Stopped", { ms: MSG_MIN_MS, sub: typed ? "what was typed stays" : "" });
+      this.showState("stopped");
+    } else if (e.state === "thinking") {   // shown only if it lasts: no flicker for quick calls
+      this.stateTask = fastcu.later(120, function () { self.thinkingSince = fastcu.now(); self.showState("thinking"); self.sync(); });
+    } else if (this.shownState === "thinking" && fastcu.now() - (this.thinkingSince || 0) < 300) {
+      this.stateTask = fastcu.later(300 - (fastcu.now() - this.thinkingSince), function () { self.showState(self.state); self.sync(); });
+    } else if (e.state === "idle" && this.findMsg("stopped")) {
+      /* the stop square stays while the line says "Stopped" */
+    } else {
+      this.showState(e.state);
+    }
+    if (e.state === "listening" && !this.voice && !this.typeMode) this.typeMode = true;   // nothing to listen with: the field
+    if (e.state === "idle" && this.typeMode && !this.voice) { this.typeMode = false; this.input.value = ""; this.input.blur(); }
+  };
+
+  HUD.prototype.showState = function (s) {
+    this.shownState = s;
+    this.cap.setAttribute("data-state", s);
+  };
+
+  HUD.prototype.on_level = function (e) {
+    var self = this;
+    this.lvl = (this.lvl || 0) * 0.35 + Math.max(0, Math.min(1, e.level)) * 0.65;
+    this.orb.style.setProperty("--lvl", this.lvl.toFixed(3));
+    this.cap.classList.add("has-level");
+    fastcu.cancel(this.levelTask);
+    this.levelTask = fastcu.later(700, function () { self.cap.classList.remove("has-level"); self.lvl = 0; });
+  };
+
+  HUD.prototype.on_command = function (e) {
+    var self = this;
+    fastcu.cancel(this.clearTask);
+    if (e.phase === "start") {
+      this.clearWords();
+      this.inCommand = true;
+      this.typingLive = false;
+    } else {
+      this.inCommand = false;
+      this.typingLive = false;
+      if (e.stopped) { this.clearWords(); return; }
+      this.clearTask = fastcu.later(CAPTION_HOLD_MS, function () {
+        self.wordsEl.classList.add("fading");
+        self.clearTask = fastcu.later(330, function () { self.clearWords(); self.sync(); });
+      });
+    }
+  };
+
+  HUD.prototype.on_word = function (e) {
+    // the person is speaking again: the line is theirs. A message that is still up gives way once it has had
+    // its minimum time (its second beat, the detail, is dropped; the tooltip keeps it)
+    if (this.msg && e.i === 0 && !this.msg.hurried) { this.msg.hurried = true; this.hurryMsg(MSG_MIN_MS); }
+    var w = this.words[e.i];
+    if (e.revised && w) { w.el.textContent = e.text; w.text = e.text; this.fitLine(); return; }
+    w = { i: e.i, text: e.text, el: text("span", "fc-w new", e.text) };
+    this.words[e.i] = w;
+    this.wordsEl.appendChild(w.el);
+    fastcu.later(700, function () { w.el.classList.remove("new"); });
+    this.fitLine();
+  };
+
+  // the caption is one line: when it is full the row slides left (the left edge fades out)
+  HUD.prototype.fitLine = function () {
+    var over = Math.max(0, Math.ceil(this.wordsEl.offsetWidth + 8 - this.line.clientWidth));
+    this.wordsEl.style.transform = over ? "translateX(" + (-over) + "px)" : "";
+    this.line.classList.toggle("overflow", over > 0 && !this.msg && !this.sticky && !this.typeMode);
+  };
+
+  HUD.prototype.clearWords = function () {
+    fastcu.cancel(this.clearTask);
+    this.wordsEl.innerHTML = "";
+    this.wordsEl.classList.remove("fading");
+    this.wordsEl.style.transform = "";
+    this.words = [];
+    this.line.classList.remove("overflow");
+  };
+
+  HUD.prototype.on_step = function () { };
+
+  HUD.prototype.on_action = function (e) {
+    var a = this.actions[e.id], self = this;
+    if (a) { a.data = e; return; }
+    this.actions[e.id] = { data: e, result: null, typing: false, wouldAsk: false, text: "" };
+    var w = e.trigger !== null && e.trigger !== undefined ? this.words[e.trigger] : null;
+    if (w) {                               // the word that set it off: a brief accent flash, and that is all
+      w.el.classList.add("hit");
+      fastcu.later(900, function () { w.el.classList.remove("hit"); });
+    }
+    this.orb.classList.remove("fire");
+    void this.orb.offsetWidth;             // restart the pulse
+    this.orb.classList.add("fire");
+    fastcu.cancel(this.fireTask);
+    this.fireTask = fastcu.later(540, function () { self.orb.classList.remove("fire"); });
+    if (this.agent) this.step(e.mode === "show" ? e.would : e.label);
+  };
+
+  HUD.prototype.on_timing = function () { };
+
+  HUD.prototype.on_result = function (e) {
+    var a = e.action !== null && e.action !== undefined ? this.actions[e.action] : null;
+    var d = (a && a.data) || {}, st = e.status;
+    if (a) a.result = e;
+    if (st === "done" || st === "ignored" || st === "stale") return;   // done: the computer shows it
+    if (st === "dry_run") {                // Show me: the ring's label says it when there is a target on screen
+      if (this.agent) return;
+      var would = a && a.typing && a.text ? "Would type “" + clip(a.text, 60) + "”" : e.label;
+      if (a && a.wouldAsk) this.message("Would ask first", { sub: brief(d.label || ""), title: would + " (it would ask first)" });
+      else if (!d.rect) this.message(would);
+      return;
+    }
+    if (st === "declined") { this.message("Cancelled", { key: "declined:" + e.action }); return; }
+    if (st === "none") { this.message(e.label); return; }
+    if (/^Stopped: /.test(e.reason || "")) return;                    // the "Stopped" line says it
+    this.message(e.label, { tone: "warn", sub: e.why, title: e.label + (e.reason ? ": " + e.reason : "") });
+  };
+
+  HUD.prototype.on_typing = function (e) {
+    var a = this.actions[e.action];
+    var act = !a || !a.data || a.data.mode === "act";
+    if (e.phase === "start") { if (a) a.typing = true; this.typingLive = act && e.live !== "preview"; return; }
+    if (e.phase === "update" || e.phase === "commit") { if (a) a.text = e.text; return; }
+    if (e.phase === "cancel") {
+      this.typingLive = false;
+      if (!e.removed || !act) return;
+      var m = a && a.result && a.result.status === "declined" ? this.findMsg("declined:" + e.action) : null;
+      if (m) { m.sub = "the typed text was removed"; if (m === this.msg) this.renderMsg(); }
+      else this.message("Took back the typed text");
+    }
+  };
+
+  HUD.prototype.on_confirm = function (e) {
+    var a = this.actions[e.action];
+    if (!e.asked) { if (a) a.wouldAsk = true; return; }   // Show me: it would ask; nothing waits
+    this.openCard(e);
+  };
+
+  HUD.prototype.on_confirm_result = function (e) {
+    if (!this.card || this.card.id !== e.id) return;
+    var self = this, b = this.cardEl.querySelector(e.answer === "yes" ? "button.primary" : "button.cancel");
+    if (b && !this.card.answered) b.classList.add("pressed");      // answered elsewhere (voice, a replay)
+    this.card.answered = true;
+    fastcu.later(160, function () { self.closeCard(); self.sync(); });
+  };
+
+  HUD.prototype.on_handoff = function (e) {
+    if (e.route === "online" || (e.route === undefined && e.connected)) return;   // the agent's events follow
+    this.message(e.note || LOCAL_NOTE, { title: (e.note || LOCAL_NOTE) + " “" + e.text + "”" });
+  };
+
+  // -- the online agent: the "Online" tag, its current step in the caption's place, one last line
+  HUD.prototype.on_agent = function (e) {
+    if (e.phase === "start" || !this.agent) {
+      this.agent = { mode: e.mode, label: e.label };
+      this.step("Looking at the screen");
+      this.say("Online: " + (e.label || "online model"));
+    }
+    if (e.phase === "plan" && e.text) { this.step(e.text); this.say("Plan: " + e.text); }
+    if (e.phase === "end") {
+      var st = e.status || "failed", ok = st === "done" || st === "shown", halt = st === "stopped" || st === "declined";
+      this.agent = this.sticky = null;
+      if (st === "stopped" && (this.state === "stopped" || this.findMsg("stopped"))) return;
+      this.message(AGENT_END[st] || cap(st), { sub: e.text, tone: ok || halt ? "" : "warn", tag: "online", ms: MSG_MS + 600,
+        title: (AGENT_END[st] || st) + (e.text ? ": " + e.text : "") + " (" + e.steps + " steps, " + e.calls +
+          " model calls, " + e.input_tokens + " tokens in, " + e.output_tokens + " out)" });
+    }
+  };
+
+  HUD.prototype.step = function (s) {
+    this.sticky = { text: s };
+    if (!this.msg) this.renderMsg();
+  };
+
+  // Local only / Online hand-off is a menu-bar item. The page only says why a request for online stayed local
+  // (the status the engine sends right after hello is not an answer to anything: silent).
+  HUD.prototype.on_handoff_mode = function (e) {
+    this.route = e;
+    if (fastcu.now() - (this.helloAt === undefined ? -1e9 : this.helloAt) < 250) return;
+    if (e.mode === "local" && !e.available && e.why) this.message("Staying local", { sub: e.why, key: "route" });
+  };
+
+  // one line from the engine that nothing on the computer shows ("I’ll remember Sam’s email")
+  HUD.prototype.on_note = function (e) {
+    this.message(e.text, { sub: e.sub || "", tone: e.tone === "warn" ? "warn" : "", title: e.text + (e.sub ? ": " + e.sub : "") });
+  };
+
+  HUD.prototype.on_error = function (e) {
+    var k = e.where + "|" + e.message;
+    if (this.seen[k]) return;
+    this.seen[k] = true;
+    var shell = /^ui:/.test(e.where || "");
+    this.message(shell ? e.message : "Something went wrong", { tone: "warn", sub: shell ? "" : e.message, title: e.message, ms: shell ? 5000 : MSG_MS });
+  };
+
+  // ------------------------------------------------------------------ the one-line message
+  HUD.prototype.message = function (s, opt) {
+    opt = opt || {};
+    var m = { text: s, sub: opt.sub || "", tone: opt.tone || "", ms: opt.ms || MSG_MS, key: opt.key || (s === "Stopped" ? "stopped" : ""),
+              tag: opt.tag || "", title: opt.title || "" };
+    this.queue.push(m);
+    this.say(s + (m.sub ? ": " + m.sub : ""));
+    if (!this.msg) { this.nextMsg(); return; }
+    this.hurryMsg(MSG_MIN_MS + (this.msg.split ? MSG_BEAT_MS : 0));                       // someone is waiting: make room
+  };
+
+  // The message on the line ends as soon as it has been there for `least` ms (at once if it already has).
+  HUD.prototype.hurryMsg = function (least) {
+    var self = this, left = Math.max(0, least - (fastcu.now() - this.msg.since));
+    fastcu.cancel(this.msgTask);
+    this.msgTask = fastcu.later(left, function () { self.nextMsg(); self.sync(); });
+  };
+
+  HUD.prototype.findMsg = function (key) {
+    if (this.msg && this.msg.key === key) return this.msg;
+    for (var i = 0; i < this.queue.length; i++) if (this.queue[i].key === key) return this.queue[i];
+    return null;
+  };
+
+  HUD.prototype.nextMsg = function () {
+    var self = this;
+    fastcu.cancel(this.msgTask);
+    fastcu.cancel(this.beatTask);
+    var m = this.msg = this.queue.shift() || null;
+    if (m) m.since = fastcu.now();
+    this.renderMsg();
+    if (!m) return;
+    // a detail that does not fit beside the line gets the line's second beat to itself
+    if (m.split) this.beatTask = fastcu.later(MSG_BEAT_MS, function () { if (self.msg === m) { m.beat = 2; self.renderMsg(); } });
+    this.msgTask = fastcu.later(m.ms + (m.split ? MSG_BEAT_MS - 400 : 0), function () { self.nextMsg(); self.sync(); });
+  };
+
+  HUD.prototype.endMsg = function (silent) {
+    fastcu.cancel(this.msgTask);
+    fastcu.cancel(this.beatTask);
+    this.msg = null;
+    if (!silent) this.renderMsg();
+  };
+
+  HUD.prototype.renderMsg = function () {
+    var m = this.msg || this.sticky, n = this.msgEl;
+    if (!m) return;                        // keeps its last text while it fades out
+    var second = m.beat === 2 && !!m.sub;     // the second beat: the detail alone
+    n.textContent = "";
+    n.appendChild(text("span", "main" + (second ? " more" : ""), second ? cap(m.sub) : m.text));
+    if (m.sub && !second) n.appendChild(text("span", "sub", m.sub));
+    n.classList.toggle("step", !this.msg);
+    n.title = m.title || (m.text + (m.sub ? ": " + m.sub : ""));
+    if (m.sub && !second) {                  // beside the line only when all of it fits; else it follows (nextMsg)
+      m.split = n.scrollWidth > n.clientWidth + 1;
+      if (m.split) n.removeChild(n.lastChild);
+    }
+    n.classList.remove("swap");
+    void n.offsetWidth;
+    n.classList.add("swap");
+  };
+
+  // ------------------------------------------------------------------ what is on screen now
+  HUD.prototype.wanted = function () {
+    return this.state !== "idle" || !!this.msg || this.queue.length > 0 || !!this.card || this.typeMode ||
+      !!this.sticky || this.inCommand;
+  };
+
+  HUD.prototype.sync = function () {
+    var self = this, c = this.cap;
+    // the line
+    var line = this.typeMode ? "input" : (this.msg || this.sticky) ? "message" : this.words.length ? "caption" :
+      (this.shownState === "listening" ? "placeholder" : "caption");
+    if (c.getAttribute("data-line") !== line) c.setAttribute("data-line", line);
+    this.phEl.textContent = "Listening";
+    c.setAttribute("data-tone", this.msg ? this.msg.tone : "");
+    this.input.tabIndex = this.typeMode ? 0 : -1;
+    // the tag
+    var tag = this.agent || (this.msg && this.msg.tag === "online") ? "Online" : this.mode === "show" ? "Show me" : "";
+    if (tag) { this.tagEl.textContent = tag; this.tagEl.className = "fc-tag" + (tag === "Online" ? " online" : ""); }
+    if (this.tagEl.hidden !== !tag) this.tagEl.hidden = !tag;
+    this.fitLine();
+    // on screen or not
+    var want = this.wanted();
+    if (want) {
+      fastcu.cancel(this.hideTask);
+      this.hideTask = null;
+      this.root.setAttribute("data-visible", "true");
+      if (!this.shown) { this.shown = true; this.reportLayout(); }
+    } else if (this.shown && !this.hideTask) {
+      this.root.setAttribute("data-visible", "false");
+      this.hideTask = fastcu.later(HIDE_MS, function () {
+        self.hideTask = null;
+        if (self.wanted()) return;
+        self.shown = false;
+        self.clearWords();
+        self.reportLayout();
+      });
+    }
+  };
+
+  // ------------------------------------------------------------------ the confirmation card
+  HUD.prototype.openCard = function (e) {
+    var self = this, c = this.cardEl;
+    if (this.typeMode && this.voice) this.leaveType();
+    c.innerHTML = "";
+    c.appendChild(text("div", "what", e.what));
+    if (e.reason) c.appendChild(text("div", "why", e.reason));
+    if (e.text !== null && e.text !== undefined && e.text !== "") c.appendChild(text("div", "full", e.text));
+    var row = el("div", "actions");
+    var no = el("button", "cancel"), yes = el("button", "primary");
+    no.appendChild(document.createTextNode("Cancel"));
+    no.appendChild(text("kbd", "", "esc"));
+    yes.appendChild(document.createTextNode("Confirm"));
+    yes.appendChild(text("kbd", "", "return"));
+    no.type = yes.type = "button";
+    no.setAttribute("aria-label", "Cancel (Esc)");
+    yes.setAttribute("aria-label", "Confirm (Return)");
+    no.disabled = yes.disabled = true;      // armed after a moment: a key already on its way never answers it
+    row.appendChild(no);
+    row.appendChild(yes);
+    c.appendChild(row);
+    c.setAttribute("aria-label", "Confirm: " + e.what);
+    no.addEventListener("click", function () { self.answer("no"); });
+    yes.addEventListener("click", function () { self.answer("yes"); });
+    this.card = { id: e.id, armed: false, answered: false };
+    var card = this.card;
+    fastcu.later(300, function () { if (self.card === card) { card.armed = true; no.disabled = yes.disabled = false; } });
+    this.cardWrap.classList.remove("closing");
+    this.cardWrap.classList.add("open");
+    this.say("Confirm: " + e.what + ". " + e.reason);
+    this.reportLayout();
+  };
+
+  HUD.prototype.answer = function (a) {
+    var card = this.card;
+    if (!card || card.answered || (a === "yes" && !card.armed)) return;
+    card.answered = true;
+    var b = this.cardEl.querySelector(a === "yes" ? "button.primary" : "button.cancel");
+    if (b) b.classList.add("pressed");
+    fastcu.send({ cmd: "confirm", id: card.id, answer: a });
+  };
+
+  HUD.prototype.closeCard = function () {
+    var w = this.cardWrap, self = this;
+    this.card = null;
+    if (!w.classList.contains("open")) return;
+    w.classList.remove("open");
+    w.classList.add("closing");
+    fastcu.later(150, function () { if (!w.classList.contains("open")) { w.classList.remove("closing"); self.reportLayout(); } });
+  };
+
+  HUD.prototype.say = function (s) { this.live.textContent = s; };
+
+  // ------------------------------------------------------------------ start
+  var hud = null;
+  fastcu.mountHUD = function (mount) {
+    hud = new HUD(mount);
+    fastcu.hud = hud;
+    return hud;
+  };
+  fastcu.typeInput = function () { if (hud) hud.enterType(); };
+  // no transparent web view on this Mac (the shell says so, or ?opaque=1): the page draws its own solid material
+  fastcu.opaqueRequested = function () {
+    return !!fastcu.opaque || /[?&]opaque=1(&|$)/.test(window.location.search || "");
+  };
+  function boot() {
+    if (fastcu.opaqueRequested()) document.documentElement.classList.add("fc-opaque");
+    var m = document.getElementById("fastcu-hud");
+    if (m && !hud) fastcu.mountHUD(m);
+    if (!fastcu.noAutoClock) realClock();
+    if (!fastcu.noReady) fastcu.send({ cmd: "ready" });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+<script>
+/* fastcu ring: a soft ring at the on-screen target of an action (an element with a rectangle, or the point
+   the online agent clicks).
+
+     Act       one pulse: in, a short hold while the action runs, out (about 450 ms around a quick action);
+               no label: the app reacting is the feedback
+     Show me   the ring stays a moment longer, with a small label next to the target saying what would
+               happen ("Would press Back")
+
+   Coordinates: event rect = [x, y, w, h] in screen points, top-left origin (accessibility coordinates of the
+   main display). On the Mac the ring page fills the screen the target is on at 1 CSS px = 1 point (the shell
+   translates the rectangle); the replay puts the layer inside a scaled 1440 x 900 "screen".
+
+   Mount: an element with id "fastcu-ring" (ring.html, demo.html). Events come through window.fastcu.listen
+   (hud.js), or window.fastcu.onEvent on a page without the HUD. */
+(function () {
+  "use strict";
+  var fastcu = (window.fastcu = window.fastcu || {});
+  var PAD = 5, HOLD_ACT = 300, HOLD_SHOW = 2200, MAX_ACT = 4000;
+
+  function later(ms, fn) { return fastcu.later ? fastcu.later(ms, fn) : setTimeout(fn, ms); }
+
+  function Ring(layer) {
+    this.layer = layer;
+    this.rings = {};
+  }
+
+  Ring.prototype.handle = function (e) {
+    if (e.type === "hello") this.clear();
+    else if (e.type === "action" && e.rect) this.show(e);
+    else if (e.type === "result" && e.action !== null && this.rings[e.action]) this.done(e);
+    else if (e.type === "command" && e.phase === "end" && e.stopped) this.clear();
+    else if (e.type === "state" && e.state === "stopped") this.clear();
+  };
+
+  Ring.prototype.show = function (e) {
+    var self = this, r = e.rect, d = this.rings[e.id], show = e.mode === "show";
+    if (!d) {
+      d = this.rings[e.id] = { ring: document.createElement("div"), label: null, mode: e.mode };
+      d.ring.className = "fc-ring";
+      this.layer.appendChild(d.ring);
+      if (show) {
+        d.label = document.createElement("div");
+        d.label.className = "fc-ring-label";
+        this.layer.appendChild(d.label);
+      }
+    }
+    var point = e.kind === "agent";          // the agent clicks a point: a circle around it
+    var pad = point ? 2 : PAD;
+    var x = r[0] - pad, y = r[1] - pad, w = r[2] + 2 * pad, h = r[3] + 2 * pad;
+    d.ring.style.left = x + "px";
+    d.ring.style.top = y + "px";
+    d.ring.style.width = w + "px";
+    d.ring.style.height = h + "px";
+    d.ring.style.borderRadius = point ? "50%" : Math.min(11, h / 2) + "px";
+    if (d.label) {
+      var H = this.layer.clientHeight || window.innerHeight, W = this.layer.clientWidth || window.innerWidth;
+      d.label.textContent = e.would;
+      var below = y + h + 8 + 24 < H;
+      d.label.style.top = (below ? y + h + 8 : y - 32) + "px";
+      if (x > W * 0.6) { d.label.style.left = "auto"; d.label.style.right = Math.max(8, W - (x + w)) + "px"; }
+      else { d.label.style.right = "auto"; d.label.style.left = Math.max(8, x) + "px"; }
+    }
+    var ring = d.ring, label = d.label;
+    function on() { if (self.rings[e.id] !== d) return; ring.classList.add("on"); if (label) label.classList.add("on"); }
+    requestAnimationFrame(on);               // the next frame: the transition runs from the scaled-up start
+    later(16, on);                           // a virtual clock (the replay) may not run frames: set it anyway
+    if (!show) later(MAX_ACT, function () { if (self.rings[e.id] === d) self.remove(e.id); });   // never left behind
+  };
+
+  Ring.prototype.done = function (e) {
+    var self = this, d = this.rings[e.action];
+    later(d.mode === "show" ? HOLD_SHOW : HOLD_ACT, function () { if (self.rings[e.action] === d) self.remove(e.action); });
+  };
+
+  Ring.prototype.remove = function (id) {
+    var d = this.rings[id];
+    if (!d) return;
+    delete this.rings[id];
+    d.ring.classList.remove("on");
+    d.ring.classList.add("off");
+    if (d.label) d.label.classList.remove("on");
+    later(240, function () {
+      if (d.ring.parentNode) d.ring.parentNode.removeChild(d.ring);
+      if (d.label && d.label.parentNode) d.label.parentNode.removeChild(d.label);
+    });
+  };
+
+  Ring.prototype.clear = function () {
+    for (var id in this.rings) this.remove(id);
+  };
+
+  function boot() {
+    var layer = document.getElementById("fastcu-ring");
+    if (!layer) return;
+    var ring = (fastcu.ring = new Ring(layer));
+    if (fastcu.listen) {
+      fastcu.listen(function (e) { ring.handle(e); });
+    } else {                                   // ring.html: this page has no HUD
+      fastcu.onEvent = function (e) {
+        if (typeof e === "string") e = JSON.parse(e);
+        if (e && e.v === 1) ring.handle(e);
+      };
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+<script>
+/* The replay: plays a recorded event script (demo/*.json, bundled in demo/scripts.js) into the HUD, the ring
+   and a simulated desktop, with its recorded timing. Nothing is run: commands the page sends (typed words,
+   buttons) are shown in a toast and go nowhere.
+
+   The desktop (Desk below) is a drawing that reacts to the SAME events the HUD gets, and to nothing else:
+     step                      the app in front
+     action + result "done"    the app opens / the button is pressed / the menu item's effect (Act only)
+     typing                    the text appears in (and is taken back from) the front app's field (Act only)
+   What an app does with an action (a new folder row, Play turning into Pause) is drawn here by hand.
+
+   URL parameters:  s=<scenario name>   t=<seconds: jump there and hold still (screenshots)>
+                    theme=light|dark    bare=1 (no toolbar: just the screen)   loop=0 (stop at the end)
+                    level=0 (no synthesized voice level: the meter breathes on its own) */
+(function () {
+  "use strict";
+  var fastcu = window.fastcu;
+  var scripts = window.FASTCU_DEMO_SCRIPTS || [];
+  var params = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = null, idx = 0, start = 0, base = 0, playing = false, paused = false, endTask = null;
+  var vt = 0;                                // the HUD's virtual clock (ms), always increasing
+  var desk = null;
+
+  // ------------------------------------------------------------------ the simulated desktop
+  var SVG = {
+    back: '<svg viewBox="0 0 14 14"><path d="M8.6 3 4.6 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    share: '<svg viewBox="0 0 14 14"><path d="M7 1.8v7M4.4 4.3 7 1.8l2.6 2.5M3.5 7v4.6h7V7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    search: '<svg viewBox="0 0 12 12"><circle cx="5.2" cy="5.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m7.8 7.8 2.6 2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    play: '<svg class="play" viewBox="0 0 14 14"><path d="M4 2.2v9.6L12 7z" fill="currentColor"/></svg><svg class="pause" viewBox="0 0 14 14"><path d="M3.4 2.4h2.6v9.2H3.4zM8 2.4h2.6v9.2H8z" fill="currentColor"/></svg>',
+    Finder: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.2h7A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    TextEdit: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l3.5 3.6v13.4h-11.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 11h6M9 14h6M9 17h3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    Terminal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7 10 2.6 2.2L7 14.4M12 14.6h4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    Spotify: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.2c2.8-.8 5.6-.5 8 .8M8.6 13c2.2-.6 4.3-.3 6.2.7M9.3 15.6c1.5-.4 3-.2 4.3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    Trash: '<svg viewBox="0 0 24 24"><path class="paper" d="M9 7.2 10.2 4l2.6 1.4L14.6 3.6 16 7.2z" fill="currentColor" opacity=".55"/><path d="M5 7.5h14M7 7.5l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 10.5v6M13.8 10.5v6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+  };
+  var FOLDERS = {
+    Downloads: [["Screenshot 2026-12-14 at 08.03.21.png", "Today, 08:03", "1.2 MB", "img"],
+                ["Screenshot 2026-12-12 at 17.40.55.png", "12 Dec 2026, 17:40", "842 KB", "img"],
+                ["Screenshot 2026-12-11 at 09.14.02.png", "11 Dec 2026, 09:14", "2.1 MB", "img"],
+                ["Holiday photos", "9 Dec 2026, 21:12", "--", "dir"],
+                ["invoice-december.pdf", "8 Dec 2026, 10:30", "96 KB", ""],
+                ["presentation-draft.key", "4 Dec 2026, 15:02", "14.8 MB", ""],
+                ["notes.txt", "1 Dec 2026, 08:45", "2 KB", ""]],
+    Home: [["Desktop", "Today, 09:20", "--", "dir"], ["Documents", "Yesterday, 18:04", "--", "dir"],
+           ["Downloads", "Today, 08:03", "--", "dir"], ["Movies", "2 Nov 2026, 11:00", "--", "dir"],
+           ["Music", "14 Oct 2026, 16:31", "--", "dir"], ["Pictures", "9 Dec 2026, 21:12", "--", "dir"]]
+  };
+  function h(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+
+  function Desk(root, dock) {
+    this.root = root;
+    this.dock = dock;
+    this.apps = {};
+    this.z = 1;
+  }
+
+  Desk.prototype.reset = function (screen) {
+    var self = this;
+    this.screen = screen || { apps: {}, front: "Finder" };
+    this.root.innerHTML = "";
+    this.dock.innerHTML = "";
+    this.apps = {};
+    this.actions = {};
+    this.z = 1;
+    this.typing = null;
+    this.focused = null;
+    Object.keys(this.screen.apps).forEach(function (name) { self.build(name, self.screen.apps[name]); });
+    ["Finder", "TextEdit", "Terminal", "Spotify"].forEach(function (name) {
+      var t = h("div", "tile2" + (self.apps[name] && self.apps[name].open ? " running" : ""), SVG[name]);
+      t.title = name + " (simulated)";
+      self.dock.appendChild(t);
+      if (self.apps[name]) self.apps[name].tile = t;
+    });
+    this.dock.appendChild(h("div", "sep"));
+    this.trash = h("div", "tile2 trash", SVG.Trash);
+    this.trash.title = "Trash (simulated)";
+    this.dock.appendChild(this.trash);
+    this.front(this.screen.front);
+  };
+
+  Desk.prototype.build = function (name, spec) {
+    var f = spec.frame, w = h("div", "win " + name.toLowerCase());
+    w.style.cssText = "left:" + f[0] + "px;top:" + f[1] + "px;width:" + f[2] + "px;height:" + f[3] + "px";
+    var app = this.apps[name] = { name: name, el: w, open: !!spec.running, spec: spec, fields: {}, elems: [] };
+    var lights = '<div class="lights"><i></i><i></i><i></i></div>';
+    if (name === "Finder") {
+      w.innerHTML = '<div class="side">' + lights + '<h6>Favourites</h6><p><i></i>Recents</p><p><i></i>Applications</p><p><i></i>Desktop</p>' +
+        '<p><i></i>Documents</p><p class="cur"><i></i>Downloads</p></div><div class="tool"><span class="t"></span></div>' +
+        '<div class="list"></div><span class="sim">simulated Finder</span>';
+      app.title = w.querySelector(".tool .t");
+      app.list = w.querySelector(".list");
+      this.folder(app, spec.title || "Downloads");
+    } else if (name === "TextEdit") {
+      w.innerHTML = lights + '<div class="tbar"><span class="t">' + esc(spec.title) + '</span></div>' +
+        '<div class="page"><span class="txt"></span><span class="caret"></span></div><span class="sim">simulated TextEdit</span>';
+      app.fields.main = { el: w.querySelector(".txt"), text: "" };
+    } else if (name === "Terminal") {
+      w.innerHTML = lights + '<div class="tbar"><span class="t">you — zsh — 80×24</span></div>' +
+        '<div class="body"><span class="dim">Last login: Tue Dec 15 08:41:07 on ttys001\n</span>you@mac project % <span class="txt"></span><span class="caret"></span></div>' +
+        '<span class="sim">simulated Terminal</span>';
+      app.fields.main = { el: w.querySelector(".txt"), text: "" };
+    } else if (name === "Spotify") {
+      var c = ["#5b6cff", "#e2725b", "#3bb273", "#c95fbd", "#d9a441", "#4aa3c7"];
+      var tiles = ["Liked Songs", "Morning Mix", "Focus Flow", "Evening Drive", "Deep Work", "Sunday Slow"].map(function (t, i) {
+        return '<div class="tile"><i style="background:' + c[i] + '"></i>' + t + '</div>'; }).join("");
+      var cards = ["Daily Mix 1", "Daily Mix 2", "Release Radar", "Discover Weekly"].map(function (t, i) {
+        return '<div class="card2"><i style="background:linear-gradient(135deg,' + c[i] + ',' + c[(i + 3) % 6] + ')"></i>' + t + '<small>Made for you</small></div>'; }).join("");
+      w.innerHTML = lights + '<div class="side"><p class="cur">Home</p><p>Search</p><p>Your Library</p></div>' +
+        '<div class="main2"><h4>Good morning</h4><div class="grid">' + tiles + '</div><div class="rowh">Made for you</div><div class="cards">' + cards + '</div></div>' +
+        '<span class="sim">simulated Spotify</span>' +
+        '<div class="player"><div class="now"><i></i><span>Morning Mix<small>Playlist</small></span></div>' +
+        '<div class="ctl"><div class="pp">' + SVG.play + '</div><div class="track"><b></b></div></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>';
+    }
+    (spec.elements || []).forEach(function (e) {
+      var r = e.frame, field = e.label === "Search", n = h("div", "elem " + (field ? "field" : "btn"));
+      n.style.cssText = "left:" + (r[0] - f[0]) + "px;top:" + (r[1] - f[1]) + "px;width:" + r[2] + "px;height:" + r[3] + "px";
+      if (field) {
+        n.innerHTML = SVG.search + '<span class="txt"></span><span class="ph">Search</span>';
+        app.fields.search = { el: n.querySelector(".txt"), text: "", box: n, ph: n.querySelector(".ph") };
+        app.fields.main = app.fields.search;     // the focused field of the fixture's Finder is its search field
+      } else {
+        n.innerHTML = SVG[e.label.toLowerCase()] || "";
+      }
+      n.title = e.label + " (simulated)";
+      app.elems.push({ label: e.label, frame: r, el: n });
+      w.appendChild(n);
+    });
+    if (app.open) w.classList.add("open");
+    this.root.appendChild(w);
+  };
+
+  Desk.prototype.folder = function (app, name, rows) {
+    app.folder = name;
+    app.rows = (rows || FOLDERS[name] || []).map(function (r) { return { name: r[0], date: r[1], size: r[2], kind: r[3], sel: false }; });
+    app.title.textContent = name;
+    this.renderRows(app);
+  };
+
+  Desk.prototype.renderRows = function (app, fresh) {
+    var html = '<div class="hd"><span>Name</span><span>Date Modified</span><span>Size</span></div>';
+    app.rows.forEach(function (r) {
+      html += '<div class="row ' + (r.kind || "") + (r.sel ? " sel" : "") + (r === fresh ? " new" : "") + '"><span class="n"><i></i>' + esc(r.name) +
+        '</span><span>' + esc(r.date) + '</span><span>' + esc(r.size) + '</span></div>';
+    });
+    if (!app.rows.length) html += '<div class="none">No items</div>';
+    app.list.innerHTML = html;
+  };
+
+  Desk.prototype.front = function (name) {
+    var a = this.apps[name];
+    if (!a || !a.open) return;
+    for (var k in this.apps) this.apps[k].el.classList.toggle("front", k === name);
+    a.el.style.zIndex = ++this.z;
+    this.frontApp = name;
+    $("mb-app").textContent = name;
+  };
+
+  Desk.prototype.open = function (name) {
+    var a = this.apps[name];
+    if (!a) return;
+    a.open = true;
+    a.el.classList.add("open");
+    if (a.tile) {
+      a.tile.classList.add("running", "launch");
+      fastcu.later(560, function () { a.tile.classList.remove("launch"); });
+    }
+    this.front(name);
+  };
+
+  Desk.prototype.setField = function (fld, s) {
+    fld.text = s;
+    fld.el.textContent = s;
+    if (fld.ph) fld.ph.style.display = s ? "none" : "";
+  };
+
+  Desk.prototype.handle = function (e) {
+    var a;
+    if (e.type === "step") { this.front(e.app); return; }
+    if (e.type === "action") { this.actions[e.id] = e; return; }
+    if (e.type === "result") {
+      a = this.actions[e.action];
+      if (a && a.mode === "act" && e.status === "done") this.effect(a);
+      return;
+    }
+    if (e.type === "typing") this.onTyping(e);
+  };
+
+  // what a finished action changed on the simulated Mac
+  Desk.prototype.effect = function (a) {
+    var finder = this.apps.Finder, sp = this.apps.Spotify, m;
+    if (a.kind === "app") { this.open(a.app); return; }
+    if (a.candidate === "sys:play_pause") { if (sp && sp.open) sp.el.classList.toggle("playing"); return; }
+    if (a.kind === "element" && finder) {
+      var el = finder.elems.filter(function (x) { return a.rect && x.frame[0] === a.rect[0] && x.frame[1] === a.rect[1]; })[0];
+      if (el) { el.el.classList.add("pressed"); fastcu.later(420, function () { el.el.classList.remove("pressed"); }); }
+      if (el && el.label === "Back" && finder.folder !== "Home") this.folder(finder, "Home");
+      return;
+    }
+    if (a.candidate === "menu:finder.file.new_folder" && finder) {
+      var row = { name: "untitled folder", date: "Today, 08:41", size: "--", kind: "dir", sel: true };
+      finder.rows.forEach(function (r) { r.sel = false; });
+      finder.rows.unshift(row);
+      this.renderRows(finder, row);
+      return;
+    }
+    if (a.candidate === "menu:finder.finder.empty_trash") { this.trash.classList.add("empty"); return; }
+    if (a.kind !== "agent" || !finder) return;
+    // the online agent's actions arrive as labels: a click at a point, typed text, key presses
+    if (a.rect && /^Click/.test(a.label)) {
+      var cx = a.rect[0] + a.rect[2] / 2, cy = a.rect[1] + a.rect[3] / 2;
+      var hit = finder.elems.filter(function (x) { var r = x.frame; return cx >= r[0] && cx <= r[0] + r[2] && cy >= r[1] && cy <= r[1] + r[3]; })[0];
+      if (hit && hit.label === "Search") { this.focused = finder.fields.search; this.focused.box.classList.add("focus"); }
+    } else if ((m = /^Type “(.*)”$/.exec(a.label)) && this.focused) {
+      this.setField(this.focused, this.focused.text + m[1]);
+    } else if (a.label === "Press Return" && this.focused && this.focused.text) {
+      var q = this.focused.text.toLowerCase();
+      finder.rows = finder.rows.filter(function (r) { return r.name.toLowerCase().indexOf(q) >= 0; });
+      finder.title.textContent = "Searching “" + finder.folder + "”";
+      this.renderRows(finder);
+    } else if (a.label === "Press Cmd+A") {
+      finder.rows.forEach(function (r) { r.sel = true; });
+      this.renderRows(finder);
+    } else if (a.label === "Press Cmd+Delete") {
+      finder.rows = finder.rows.filter(function (r) { return !r.sel; });
+      this.renderRows(finder);
+      this.trash.classList.remove("empty");
+    }
+  };
+
+  // live text: typed into the field of the app the action is in (Act only; in Show me nothing is typed)
+  Desk.prototype.onTyping = function (e) {
+    var a = this.actions[e.action];
+    if (!a || a.mode !== "act" || e.live === "preview") return;
+    if (e.phase === "start") {
+      var app = this.apps[a.app] || this.apps[this.frontApp];
+      var fld = app && app.fields.main;
+      this.typing = fld ? { fld: fld, base: fld.text } : null;
+      if (fld && fld.box) fld.box.classList.add("focus");
+      return;
+    }
+    if (!this.typing) return;
+    if (e.phase === "update" || e.phase === "commit") this.setField(this.typing.fld, this.typing.base + e.text);
+    else if (e.phase === "cancel") this.setField(this.typing.fld, this.typing.base);
+  };
+
+  function fit() {
+    var main = $("main"), st = $("stage");
+    var pad = document.body.classList.contains("bare") ? 0 : 20;
+    var w = main.clientWidth - 2 * pad, hh = main.clientHeight - 2 * pad;
+    var k = Math.min(w / 1440, hh / 900);
+    st.style.transform = "translate(" + (-720 * k) + "px," + (-450 * k) + "px) scale(" + k + ")";
+  }
+
+  // ------------------------------------------------------------------ the voice level (synthesized)
+  // The recording has no audio. So that the meter can be judged with a voice level, one is made up from the
+  // word times: a bump that leads each heard word (a word is emitted when it is complete). level=0 turns it off.
+  var LEVEL = params.get("level") !== "0", lastLevel = -1, wordTimes = [], listenSpans = [];
+  function prepareLevel(s) {
+    wordTimes = s.events.filter(function (e) { return e.type === "word"; }).map(function (e) { return e.t; });
+    listenSpans = [];
+    var on = null;
+    s.events.forEach(function (e) {
+      if (e.type !== "state") return;
+      if (e.state !== "idle" && e.state !== "stopped" && on === null) on = e.t;
+      if ((e.state === "idle" || e.state === "stopped") && on !== null) { listenSpans.push([on, e.t]); on = null; }
+    });
+    lastLevel = -1;
+  }
+  function levelAt(t) {
+    var v = 0.05;
+    for (var i = 0; i < wordTimes.length; i++) {
+      var d = t - (wordTimes[i] - 0.22);         // the word is spoken before it is emitted
+      if (d > -0.2 && d < 0.3) v = Math.max(v, 0.25 + 0.6 * Math.exp(-(d * d) / 0.012) * (0.8 + 0.2 * Math.sin(i * 2.4)));
+    }
+    return Math.min(1, v + 0.04 * Math.sin(t * 37));
+  }
+  function feedLevel(t) {
+    if (!LEVEL) return;
+    var k = Math.floor(t / 0.08);
+    if (k === lastLevel) return;
+    lastLevel = k;
+    for (var i = 0; i < listenSpans.length; i++) {
+      if (t >= listenSpans[i][0] && t < listenSpans[i][1]) {
+        fastcu.onEvent({ v: 1, type: "level", t: Math.round(t * 1000) / 1000, level: Math.round(levelAt(t) * 1000) / 1000 });
+        return;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ playing
+  function find(name) {
+    for (var i = 0; i < scripts.length; i++) if (scripts[i].name === name) return scripts[i];
+    return scripts[0];
+  }
+  function select(name) {
+    cur = find(name);
+    idx = 0;
+    base = vt + 1000;
+    $("s-title").textContent = cur.title;
+    $("s-blurb").textContent = cur.blurb;
+    var note = $("s-note");                  // a scenario with a scripted part says so (the online model's turns)
+    if (note.dataset.base === undefined) note.dataset.base = note.textContent;
+    note.textContent = cur.scripted ? cur.scripted + " The desktop is simulated." : note.dataset.base;
+    note.classList.toggle("scripted", !!cur.scripted);
+    document.querySelectorAll("#scenarios button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.name === cur.name));
+    });
+    desk.reset(cur.screen);
+    prepareLevel(cur);
+    fastcu.cancel(endTask);
+  }
+  function feedUntil(t) {                    // events with time <= t (seconds), each at its own time
+    while (idx < cur.events.length && cur.events[idx].t <= t) {
+      var e = cur.events[idx++];
+      vt = base + e.t * 1000;
+      fastcu.tick(vt);
+      fastcu.onEvent(e);
+    }
+    vt = Math.max(vt, base + t * 1000);
+    fastcu.tick(vt);
+    feedLevel(t);
+  }
+  function play(name) {
+    select(name);
+    playing = true;
+    paused = false;
+    start = performance.now();
+  }
+  function frame() {
+    if (playing && cur) {
+      var t = (performance.now() - start) / 1000;
+      feedUntil(t);
+      if (idx >= cur.events.length && t > cur.duration + 0.8) {
+        playing = false;
+        if (params.get("loop") !== "0") {
+          var next = scripts[(scripts.indexOf(cur) + 1) % scripts.length];
+          endTask = fastcu.later(2200, function () { play(next.name); });
+        }
+      }
+    }
+    if (!playing && !paused) { vt += 16; fastcu.tick(vt); }
+    requestAnimationFrame(frame);
+  }
+  function seek(name, t) {                   // jump to time t and hold still (no transitions)
+    document.documentElement.classList.add("instant");
+    select(name);
+    feedUntil(t);
+    playing = false;
+    paused = true;
+  }
+
+  // ------------------------------------------------------------------ the page's commands go nowhere
+  var toastTask = null;
+  fastcu.bridge = function (cmd) {
+    if (cmd.cmd === "layout" || cmd.cmd === "focus") return;
+    var tt = $("toast");
+    tt.textContent = "Sent " + JSON.stringify(cmd) + ". In this preview the engine is a recording, so nothing runs it.";
+    tt.classList.add("on");
+    clearTimeout(toastTask);
+    toastTask = setTimeout(function () { tt.classList.remove("on"); }, 2600);
+  };
+
+  // ------------------------------------------------------------------ controls
+  function theme(t) {
+    var r = document.documentElement;
+    r.classList.toggle("light", t === "light");
+    r.classList.toggle("dark", t === "dark");
+    document.querySelectorAll("#theme button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.theme === t));
+    });
+  }
+  function boot() {
+    var seg = $("scenarios");
+    desk = new Desk($("desk"), $("dock"));
+    fastcu.listen(function (e) { desk.handle(e); });
+    scripts.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.name = s.name;
+      b.textContent = s.short || s.title;
+      b.title = s.title + ": " + s.lines.join(" / ");
+      b.addEventListener("click", function () { document.documentElement.classList.remove("instant"); play(s.name); });
+      seg.appendChild(b);
+    });
+    $("replay").addEventListener("click", function () { document.documentElement.classList.remove("instant"); play(cur.name); });
+    $("theme").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (b) theme(b.dataset.theme);
+    });
+    if (params.get("bare") === "1") document.body.classList.add("bare");
+    if (params.get("theme")) theme(params.get("theme"));
+    window.addEventListener("resize", fit);
+    fit();
+    window.fastcuDemo = { play: play, seek: seek, scripts: scripts, desk: desk };
+    if (!scripts.length) { $("s-title").textContent = "No recorded scripts (run scripts/ui_record_demo.py)"; return; }
+    var name = params.get("s") || scripts[0].name;
+    if (params.get("t") !== null) seek(name, parseFloat(params.get("t")));
+    else play(name);
+    requestAnimationFrame(frame);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+</body>
+</html>

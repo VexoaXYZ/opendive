@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opendive"
+version = "0.1.0"
+description = "Talk to your Mac. It acts while you're still talking. Open source, fully local."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []          # install from requirements.txt
+
+[project.optional-dependencies]
+# The optional hand-off to an online model for open-ended tasks (off with Local only).
+agent = ["anthropic>=2.21"]
+
+[project.scripts]
+opendive = "opendive.__main__:run"
+
+[tool.setuptools.packages.find]
+include = ["fastcu*", "opendive*"]

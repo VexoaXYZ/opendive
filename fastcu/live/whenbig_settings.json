@@ -1,0 +1,99 @@
+{
+ "_about": "whenbig live settings, written by scripts/whenbig_live_settings.py; do not edit by hand. All values FITTED ON THE PILOT-V2 DEV SPLIT (split_seed 13), none on real-v1.",
+ "eagerness_budget": {
+  "careful": 0.01,
+  "balanced": 0.02,
+  "eager": 0.03
+ },
+ "eagerness_meaning": "budget = wrong own fires allowed per candidate step on dev (fastcu.whenbig.fit_tau)",
+ "small_model": "runs/rc-v2-bienc-s13",
+ "adapter": "results/whenbig-v1/wb-d1-2b-v1/run/best",
+ "gates": {
+  "95": {
+   "recall": 0.95,
+   "theta": 4.860202789306641,
+   "theta_source": "results/whenbig-v1/report.json fits['gate_0.95'].dev.theta",
+   "dev_recall": 0.9509001636661211,
+   "dev_passed_per_command": 2.0606060606060606,
+   "tau": {
+    "careful": 5.6546349191863685,
+    "balanced": 4.252659319140162,
+    "eager": 3.318008919109357
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on pilot-v2 dev, theta 4.8602, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on pilot-v2 dev, theta 4.8602, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on pilot-v2 dev, theta 4.8602, budget 3%"
+   }
+  },
+  "98": {
+   "recall": 0.98,
+   "theta": 8.572022438049316,
+   "theta_source": "results/whenbig-v1/report.json fits['gate_0.98'].dev.theta",
+   "dev_recall": 0.9803600654664485,
+   "dev_passed_per_command": 2.9393939393939394,
+   "tau": {
+    "careful": 5.6546349191863685,
+    "balanced": 4.346124359143243,
+    "eager": 3.4582064791139775
+   },
+   "tau_source": {
+    "careful": "results/whenbig-v1/report.json fits['tau whenbig, budget 1%']",
+    "balanced": "results/whenbig-v1/report.json fits['tau whenbig, budget 2%']",
+    "eager": "results/whenbig-v1/report.json fits['tau whenbig, budget 3%']"
+   }
+  }
+ },
+ "gates_k16": {
+  "95": {
+   "recall": 0.95,
+   "theta": 4.860202789306641,
+   "theta_source": "results/whenbig-v1/report.json fits['gate_0.95'].dev.theta",
+   "dev_recall": 0.9509001636661211,
+   "dev_passed_per_command": 2.0606060606060606,
+   "tau": {
+    "careful": 4.719984519155564,
+    "balanced": 4.159194279137082,
+    "eager": 3.738601599123219
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 4.8602, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 4.8602, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 4.8602, budget 3%"
+   }
+  },
+  "98": {
+   "recall": 0.98,
+   "theta": 8.572022438049316,
+   "theta_source": "results/whenbig-v1/report.json fits['gate_0.98'].dev.theta",
+   "dev_recall": 0.9803600654664485,
+   "dev_passed_per_command": 2.9393939393939394,
+   "tau": {
+    "careful": 4.860182079160185,
+    "balanced": 4.159194279137082,
+    "eager": 3.9722641991309207
+   },
+   "tau_source": {
+    "careful": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 8.5720, budget 1%",
+    "balanced": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 8.5720, budget 2%",
+    "eager": "fastcu.whenbig.fit_tau on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl), theta 8.5720, budget 3%"
+   }
+  }
+ },
+ "end_floor": {
+  "32": {
+   "floor": -5.7013674401879095,
+   "right_end_decisions": 499,
+   "at_or_below_floor": 2,
+   "share": 0.005,
+   "source": "fastcu.whenbig.fit_floor on pilot-v2 dev (results/whenbig-v1/wb-d1-2b-v1/dev-v2)"
+  },
+  "16": {
+   "floor": -4.766717040157105,
+   "right_end_decisions": 500,
+   "at_or_below_floor": 2,
+   "share": 0.005,
+   "source": "fastcu.whenbig.fit_floor on pilot-v2 dev (results/whenfast-v1/wf-omni-v1/2b-dev-k16/d1-2b-run-dev.decisions.jsonl)"
+  }
+ }
+}

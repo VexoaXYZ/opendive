@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "name": "confirm",
+ "short": "Confirm",
+ "title": "Asks before risky actions",
+ "blurb": "Final-tier actions and anything typed into a terminal ask first, in a small card with the full text. The first is confirmed, the second cancelled: the typed command is removed and Return is never pressed.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "empty the trash",
+  "run git push origin main"
+ ],
+ "duration": 11.973,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": true,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "empty", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "the", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "trash", "revised": false},
+  {"v": 1, "type": "state", "t": 1.903, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 2.169, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 2.4, "id": 1, "candidate": "menu:finder.finder.empty_trash", "kind": "menu", "tier": "final", "label": "Choose Finder › Empty Trash…", "past": "Chose Finder › Empty Trash…", "would": "Would choose Finder › Empty Trash…", "app": "Finder", "rect": null, "words": [0, 1, 2], "trigger": 2, "own": false, "end_signal": "end_of_speech", "who": "2b:end", "mode": "act"},
+  {"v": 1, "type": "timing", "t": 2.4, "action": 1, "word_to_action_ms": 500.0, "own": false},
+  {"v": 1, "type": "state", "t": 2.4, "state": "acting", "prev": "listening"},
+  {"v": 1, "type": "confirm", "t": 2.4, "id": 1, "action": 1, "what": "Choose Finder › Empty Trash…", "text": null, "reason": "This cannot be undone.", "asked": true},
+  {"v": 1, "type": "state", "t": 2.4, "state": "confirming", "prev": "acting"},
+  {"v": 1, "type": "confirm_result", "t": 3.8, "id": 1, "answer": "yes"},
+  {"v": 1, "type": "state", "t": 3.8, "state": "acting", "prev": "confirming"},
+  {"v": 1, "type": "result", "t": 3.805, "action": 1, "status": "done", "label": "Chose Finder › Empty Trash…", "why": "", "reason": "", "ms": 5.0},
+  {"v": 1, "type": "state", "t": 3.805, "state": "listening", "prev": "acting"},
+  {"v": 1, "type": "command", "t": 4.105, "phase": "end", "utterance": "empty the trash", "stopped": false},
+  {"v": 1, "type": "command", "t": 5.705, "phase": "start"},
+  {"v": 1, "type": "word", "t": 5.705, "i": 0, "text": "run", "revised": false},
+  {"v": 1, "type": "step", "t": 6.065, "step": 0, "app": "Terminal", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 6.105, "i": 1, "text": "git", "revised": false},
+  {"v": 1, "type": "state", "t": 6.108, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 6.374, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 6.374, "id": 2, "candidate": "route:terminal.run", "kind": "route", "tier": "final", "label": "Run in Terminal", "past": "Ran in Terminal", "would": "Would run in Terminal", "app": "Terminal", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 6.374, "action": 2, "phase": "start", "text": "", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 6.374, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 6.505, "i": 2, "text": "push", "revised": false},
+  {"v": 1, "type": "typing", "t": 6.782, "action": 2, "phase": "update", "text": "git", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 6.905, "i": 3, "text": "origin", "revised": false},
+  {"v": 1, "type": "typing", "t": 7.182, "action": 2, "phase": "update", "text": "git push", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 7.305, "i": 4, "text": "main", "revised": false},
+  {"v": 1, "type": "typing", "t": 7.582, "action": 2, "phase": "update", "text": "git push origin", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 7.813, "action": 2, "phase": "update", "text": "git push origin main", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "timing", "t": 7.813, "action": 2, "word_to_action_ms": 508.0, "own": false},
+  {"v": 1, "type": "confirm", "t": 7.813, "id": 2, "action": 2, "what": "Run in Terminal", "text": "git push origin main", "reason": "This cannot be undone.", "asked": true},
+  {"v": 1, "type": "state", "t": 7.813, "state": "confirming", "prev": "typing"},
+  {"v": 1, "type": "confirm_result", "t": 9.213, "id": 2, "answer": "no"},
+  {"v": 1, "type": "state", "t": 9.213, "state": "typing", "prev": "confirming"},
+  {"v": 1, "type": "result", "t": 9.213, "action": 2, "status": "declined", "label": "Cancelled: run in Terminal", "why": "you said no", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "typing", "t": 9.373, "action": 2, "phase": "cancel", "text": "", "target": "Terminal: type at the prompt", "enter": true, "live": "type", "removed": 20, "reason": ""},
+  {"v": 1, "type": "state", "t": 9.373, "state": "listening", "prev": "typing"},
+  {"v": 1, "type": "command", "t": 9.373, "phase": "end", "utterance": "run git push origin main", "stopped": false},
+  {"v": 1, "type": "state", "t": 10.973, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 empty          -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 the            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 trash          -> wait  (2b:wait)  [gate open, 2B: menu:finder.finder.empty_trash]  small 3 ms  big 266 ms",
+  "   3 trash          -> menu:finder.finder.empty_trash  (2b:end) [end_of_speech, for 'empty the trash']  [gate open, 2B: menu:finder.finder.empty_trash, acted at the end signal (end_of_speech)]",
+  "  [done] menu Finder > Empty Trash…  (5 ms)",
+  "  [screen] Terminal: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 run            -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 git            -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] start: Terminal: type at the prompt",
+  "   3 push           -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git",
+  "   4 origin         -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git push",
+  "   5 main           -> wait  (2b:hold-text)  [gate open, 2B: route:terminal.run]  small 3 ms  big 266 ms",
+  "  [typing] git push origin",
+  "   5 main           -> route:terminal.run  (2b:end) [end_of_speech, for 'run git push origin main']  [gate open, 2B: route:terminal.run, acted at the end signal (end_of_speech)]",
+  "  [typing] git push origin main",
+  "  [declined] the typed text is removed",
+  "  [cancel] removed 20 characters (declined)"
+ ]
+}

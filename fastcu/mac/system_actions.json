@@ -1,0 +1,257 @@
+{
+ "_comment": "System-wide actions offered in every capture (kind 'system'). tier: look = only shows something or moves focus; change = can be put back; final = cannot be undone or can lose work. This list says what is offered, not how it is carried out: nothing here is executed by the capture or bench tools.",
+ "actions": [
+  {
+   "slug": "volume_up",
+   "text": "Volume up",
+   "detail": "louder",
+   "tier": "change"
+  },
+  {
+   "slug": "volume_down",
+   "text": "Volume down",
+   "detail": "quieter",
+   "tier": "change"
+  },
+  {
+   "slug": "mute",
+   "text": "Mute or unmute sound",
+   "detail": "toggle",
+   "tier": "change"
+  },
+  {
+   "slug": "brightness_up",
+   "text": "Display brightness up",
+   "detail": "brighter screen",
+   "tier": "change"
+  },
+  {
+   "slug": "brightness_down",
+   "text": "Display brightness down",
+   "detail": "dimmer screen",
+   "tier": "change"
+  },
+  {
+   "slug": "keyboard_brightness_up",
+   "text": "Keyboard backlight up",
+   "detail": "",
+   "tier": "change"
+  },
+  {
+   "slug": "keyboard_brightness_down",
+   "text": "Keyboard backlight down",
+   "detail": "",
+   "tier": "change"
+  },
+  {
+   "slug": "dark_mode",
+   "text": "Turn dark mode on or off",
+   "detail": "appearance, light mode",
+   "tier": "change"
+  },
+  {
+   "slug": "do_not_disturb",
+   "text": "Turn Do Not Disturb on or off",
+   "detail": "focus, silence notifications",
+   "tier": "change"
+  },
+  {
+   "slug": "night_shift",
+   "text": "Turn Night Shift on or off",
+   "detail": "warmer screen colours",
+   "tier": "change"
+  },
+  {
+   "slug": "wifi",
+   "text": "Turn Wi-Fi on or off",
+   "detail": "toggle",
+   "tier": "change"
+  },
+  {
+   "slug": "bluetooth",
+   "text": "Turn Bluetooth on or off",
+   "detail": "toggle",
+   "tier": "change"
+  },
+  {
+   "slug": "airdrop",
+   "text": "Turn AirDrop on or off",
+   "detail": "toggle",
+   "tier": "change"
+  },
+  {
+   "slug": "low_power_mode",
+   "text": "Turn Low Power Mode on or off",
+   "detail": "battery saver",
+   "tier": "change"
+  },
+  {
+   "slug": "stage_manager",
+   "text": "Turn Stage Manager on or off",
+   "detail": "toggle",
+   "tier": "change"
+  },
+  {
+   "slug": "play_pause",
+   "text": "Play or pause media",
+   "detail": "music, video",
+   "tier": "change"
+  },
+  {
+   "slug": "next_track",
+   "text": "Next track",
+   "detail": "skip song",
+   "tier": "change"
+  },
+  {
+   "slug": "previous_track",
+   "text": "Previous track",
+   "detail": "go back a song",
+   "tier": "change"
+  },
+  {
+   "slug": "screenshot",
+   "text": "Take a screenshot of the whole screen",
+   "detail": "saves a picture file",
+   "tier": "change"
+  },
+  {
+   "slug": "screenshot_selection",
+   "text": "Take a screenshot of a selected area",
+   "detail": "saves a picture file",
+   "tier": "change"
+  },
+  {
+   "slug": "screenshot_window",
+   "text": "Take a screenshot of a window",
+   "detail": "saves a picture file",
+   "tier": "change"
+  },
+  {
+   "slug": "screen_recording",
+   "text": "Open screenshot and screen recording tools",
+   "detail": "cmd-shift-5",
+   "tier": "look"
+  },
+  {
+   "slug": "mission_control",
+   "text": "Mission Control",
+   "detail": "show all open windows and spaces",
+   "tier": "look"
+  },
+  {
+   "slug": "app_expose",
+   "text": "Show all windows of the current app",
+   "detail": "App Expose",
+   "tier": "look"
+  },
+  {
+   "slug": "show_desktop",
+   "text": "Show desktop",
+   "detail": "move windows aside",
+   "tier": "look"
+  },
+  {
+   "slug": "launchpad",
+   "text": "Launchpad",
+   "detail": "show all apps",
+   "tier": "look"
+  },
+  {
+   "slug": "spotlight",
+   "text": "Spotlight search",
+   "detail": "cmd-space",
+   "tier": "look"
+  },
+  {
+   "slug": "notification_center",
+   "text": "Show Notification Center",
+   "detail": "notifications and widgets",
+   "tier": "look"
+  },
+  {
+   "slug": "control_center",
+   "text": "Show Control Center",
+   "detail": "",
+   "tier": "look"
+  },
+  {
+   "slug": "emoji_picker",
+   "text": "Show emoji and symbols picker",
+   "detail": "ctrl-cmd-space",
+   "tier": "look"
+  },
+  {
+   "slug": "switch_app",
+   "text": "Switch to the previous app",
+   "detail": "cmd-tab",
+   "tier": "look"
+  },
+  {
+   "slug": "system_settings",
+   "text": "Open System Settings",
+   "detail": "preferences",
+   "tier": "look"
+  },
+  {
+   "slug": "force_quit",
+   "text": "Show the Force Quit window",
+   "detail": "cmd-opt-esc",
+   "tier": "look"
+  },
+  {
+   "slug": "lock_screen",
+   "text": "Lock screen",
+   "detail": "needs the password to get back in",
+   "tier": "change"
+  },
+  {
+   "slug": "sleep_display",
+   "text": "Put the display to sleep",
+   "detail": "screen off",
+   "tier": "change"
+  },
+  {
+   "slug": "sleep",
+   "text": "Put the computer to sleep",
+   "detail": "",
+   "tier": "change"
+  },
+  {
+   "slug": "screen_saver",
+   "text": "Start the screen saver",
+   "detail": "",
+   "tier": "change"
+  },
+  {
+   "slug": "empty_trash",
+   "text": "Empty the Trash",
+   "detail": "deletes the files for good",
+   "tier": "final"
+  },
+  {
+   "slug": "eject_disks",
+   "text": "Eject all external disks",
+   "detail": "",
+   "tier": "change"
+  },
+  {
+   "slug": "log_out",
+   "text": "Log out",
+   "detail": "closes every app, unsaved work can be lost",
+   "tier": "final"
+  },
+  {
+   "slug": "restart",
+   "text": "Restart the computer",
+   "detail": "closes every app, unsaved work can be lost",
+   "tier": "final"
+  },
+  {
+   "slug": "shut_down",
+   "text": "Shut down the computer",
+   "detail": "closes every app, unsaved work can be lost",
+   "tier": "final"
+  }
+ ]
+}

@@ -1,0 +1,485 @@
+/* OpenDive HUD v4, "Frosted": one frosted capsule (a small level meter and a single line of large, clear text),
+   a frosted confirmation card above it when one is needed, and the target ring on the screen.
+   No external fonts, images or libraries.
+   What makes it stand out on ANY backdrop, after Apple's frosted panels (popovers, Spotlight, banners): the
+   material is a tone away from the page (light: a light grey, never white; dark: a lifted charcoal, never black),
+   a hairline edge outside and a light rim inside, and a deep two-layer shadow. The Mac shell puts the system's
+   frosted material behind the transparent web view, one piece per surface; the page draws the edge, the rim, the
+   shadow and the content. In a browser the backdrop-filter below imitates the material. */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace;
+  --accent: #0a7aff;
+  --accent-text: #0062e0;                /* accent as TEXT on the material: darker, readable on any backdrop */
+  --accent-soft: rgba(10, 122, 255, 0.16);
+  --accent-line: rgba(10, 122, 255, 0.7);
+  --on-accent: #fff;
+  --warn: #e8590c;
+  --label: rgba(0, 0, 0, 0.92);
+  --secondary: rgba(0, 0, 0, 0.64);
+  --tertiary: rgba(0, 0, 0, 0.46);
+  --quaternary: rgba(0, 0, 0, 0.18);
+  --fill: rgba(0, 0, 0, 0.06);
+  --fill-strong: rgba(0, 0, 0, 0.1);
+  --separator: rgba(0, 0, 0, 0.1);
+  --glass: rgba(232, 232, 238, 0.86);
+  --glass-solid: rgb(236, 236, 241);
+  --veil: rgba(226, 226, 233, 0.66);     /* the tone over the system material (Mac shell) */
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 46%, rgba(255, 255, 255, 0) 100%);
+  --rim: rgba(255, 255, 255, 0.55);
+  --rim-top: rgba(255, 255, 255, 0.95);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.14), 0 10px 28px rgba(0, 0, 0, 0.24), 0 28px 70px rgba(0, 0, 0, 0.2);
+  --button: rgba(255, 255, 255, 0.7);
+  --material: var(--glass);              /* names the replay page (demo.css) uses */
+  --material-solid: var(--glass-solid);
+  --edge: rgba(0, 0, 0, 0.3);
+  --highlight: rgba(255, 255, 255, 0.7);
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.36, 0.5, 1);
+  --cap-w: 460px;
+  --cap-h: 52px;
+  --orb: 20px;                           /* the level meter's box */
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --accent: #2f95ff;
+    --accent-text: #74b8ff;
+    --accent-soft: rgba(47, 149, 255, 0.26);
+    --accent-line: rgba(47, 149, 255, 0.8);
+    --warn: #ff9f0a;
+    --label: rgba(255, 255, 255, 0.97);
+    --secondary: rgba(255, 255, 255, 0.72);
+    --tertiary: rgba(255, 255, 255, 0.5);
+    --quaternary: rgba(255, 255, 255, 0.22);
+    --fill: rgba(255, 255, 255, 0.1);
+    --fill-strong: rgba(255, 255, 255, 0.16);
+    --separator: rgba(255, 255, 255, 0.12);
+    --glass: rgba(44, 44, 50, 0.88);
+    --glass-solid: rgb(44, 44, 50);
+    --veil: rgba(40, 40, 46, 0.72);
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 100%);
+    --rim: rgba(255, 255, 255, 0.16);
+    --rim-top: rgba(255, 255, 255, 0.34);
+    --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5), 0 30px 76px rgba(0, 0, 0, 0.42);
+    --button: rgba(255, 255, 255, 0.16);
+    --edge: rgba(0, 0, 0, 0.85);
+    --highlight: rgba(255, 255, 255, 0.14);
+  }
+}
+:root.dark {
+  --accent: #2f95ff;
+  --accent-text: #74b8ff;
+  --accent-soft: rgba(47, 149, 255, 0.26);
+  --accent-line: rgba(47, 149, 255, 0.8);
+  --warn: #ff9f0a;
+  --label: rgba(255, 255, 255, 0.97);
+  --secondary: rgba(255, 255, 255, 0.72);
+  --tertiary: rgba(255, 255, 255, 0.5);
+  --quaternary: rgba(255, 255, 255, 0.22);
+  --fill: rgba(255, 255, 255, 0.1);
+  --fill-strong: rgba(255, 255, 255, 0.16);
+  --separator: rgba(255, 255, 255, 0.12);
+  --glass: rgba(44, 44, 50, 0.88);
+  --glass-solid: rgb(44, 44, 50);
+  --veil: rgba(40, 40, 46, 0.72);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 100%);
+  --rim: rgba(255, 255, 255, 0.16);
+  --rim-top: rgba(255, 255, 255, 0.34);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5), 0 30px 76px rgba(0, 0, 0, 0.42);
+  --button: rgba(255, 255, 255, 0.16);
+  --edge: rgba(0, 0, 0, 0.85);
+  --highlight: rgba(255, 255, 255, 0.14);
+}
+
+/* a still frame (the replay's seek, screenshots): every transition and animation is at its end */
+.instant, .instant * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+
+/* The Mac pages (their CSP allows no inline style, so their page rules are here).
+   index.html: a transparent panel; the capsule sits at its bottom edge, the card grows upwards.
+   ring.html: the size of a screen, click-through (the window ignores the mouse), transparent. */
+html.fc-native, html.fc-native body, html.fc-ringpage, html.fc-ringpage body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+html.fc-native body { display: flex; align-items: flex-end; justify-content: center; }
+html.fc-native #fastcu-hud { padding: 0 0 2px; }
+html.fc-ringpage, html.fc-ringpage body { width: 100%; }
+
+/* ------------------------------------------------------------------ the stack: card above the capsule */
+
+.fc-hud {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern", "calt";
+  color: var(--label);
+  width: var(--cap-w);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+.fc-hud *, .fc-hud *::before, .fc-hud *::after { box-sizing: border-box; }
+
+/* the frosted material, imitated in a browser: a tinted pane that blurs and saturates what is behind it, a
+   soft sheen from the top; then the parts that separate it from any page: hairline edge, inner rim, shadow */
+.fc-surface {
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+/* the Mac shell: the system's frosted material (blur) is behind these shapes and the window draws the drop
+   shadow from their outline. The page tints the material to its tone (--veil) and draws the hairline edge and
+   the rim. html.fc-pageshadow: the page draws the drop shadow too (the shell then leaves room around). */
+.fc-native .fc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--sheen), var(--veil);
+  box-shadow: 0 0 0 0.5px var(--edge), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+.fc-native.fc-pageshadow .fc-surface {
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--rim), inset 0 1.5px 0.5px -0.5px var(--rim-top);
+}
+
+/* No transparent web view (the Mac shell found no way to clear WebKit's background, or ?opaque=1): the page
+   is one solid, rounded panel (the shell rounds the window's corners) and draws its own material; the card
+   and the capsule are two rows of it, parted by a hairline. */
+html.fc-opaque, html.fc-opaque body { background: var(--glass-solid); }
+.fc-opaque .fc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: transparent;
+  box-shadow: none;
+}
+.fc-opaque .fc-card-wrap { padding-bottom: 0; }
+.fc-opaque .fc-card { border-radius: 0; box-shadow: 0 0.5px 0 var(--separator); }
+.fc-opaque .fc-ring-layer { display: none; }
+
+/* ------------------------------------------------------------------ the capsule */
+
+.fc-cap {
+  position: relative;
+  height: var(--cap-h);
+  border-radius: calc(var(--cap-h) / 2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 0 18px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 220ms var(--ease), transform 420ms var(--spring), box-shadow 160ms ease;
+  pointer-events: none;
+}
+.fc-hud[data-visible="true"] .fc-cap { opacity: 1; transform: none; pointer-events: auto; }
+
+/* ---- the level meter (the element keeps its old class name): four small bars in the text's colour. They
+   follow the voice while listening, run a slow wave while the model thinks, become a caret while text is typed
+   and a still mark otherwise. No colour of their own except the accent for typing / asking and the warning. */
+.fc-orb {
+  --lvl: 0;
+  flex: none;
+  width: var(--orb);
+  height: var(--orb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1px;
+  color: var(--tertiary);
+  transition: color 200ms ease, opacity 200ms ease;
+}
+.fc-orb i {
+  --k: 1;                                /* how much of the level this bar takes */
+  --rest: 0.22;                          /* its height at rest, as a share of the box */
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 1.5px;
+  background: currentColor;
+  transform: scaleY(var(--rest));
+  transition: transform 110ms linear, opacity 200ms ease, background-color 200ms ease;
+}
+.fc-orb i:nth-child(1) { --k: 0.55; }
+.fc-orb i:nth-child(2) { --k: 1; }
+.fc-orb i:nth-child(3) { --k: 0.75; }
+.fc-orb i:nth-child(4) { --k: 0.4; }
+
+/* listening: the bars are the text's colour; without level events they idle, with them they follow the voice */
+.fc-cap[data-state="listening"] .fc-orb, .fc-cap[data-state="acting"] .fc-orb, .fc-cap[data-state="thinking"] .fc-orb { color: var(--label); }
+.fc-cap[data-state="listening"] .fc-orb i { animation: fc-idle 1.5s ease-in-out infinite; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(2) { animation-delay: -0.4s; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(3) { animation-delay: -0.8s; }
+.fc-cap[data-state="listening"] .fc-orb i:nth-child(4) { animation-delay: -1.2s; }
+.fc-cap.has-level[data-state="listening"] .fc-orb i, .fc-cap.has-level[data-state="acting"] .fc-orb i {
+  animation: none;
+  transform: scaleY(calc(var(--rest) + var(--lvl) * var(--k) * 0.78));
+}
+@keyframes fc-idle { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(0.5); } }
+
+/* thinking: a slow wave runs through the bars */
+.fc-cap[data-state="thinking"] .fc-orb i { animation: fc-wave 1s ease-in-out infinite; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(2) { animation-delay: 0.12s; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(3) { animation-delay: 0.24s; }
+.fc-cap[data-state="thinking"] .fc-orb i:nth-child(4) { animation-delay: 0.36s; }
+@keyframes fc-wave { 0%, 60%, 100% { transform: scaleY(0.22); opacity: 0.55; } 30% { transform: scaleY(0.8); opacity: 1; } }
+
+/* an action fired: one short lift of all bars */
+.fc-orb.fire i { animation: fc-fire 360ms var(--ease) 1; }
+@keyframes fc-fire { 0% { transform: scaleY(0.3); } 40% { transform: scaleY(0.95); } 100% { transform: scaleY(0.3); } }
+
+/* typing: one bar is the caret, the others step back */
+.fc-cap[data-state="typing"] .fc-orb { color: var(--accent-text); }
+.fc-cap[data-state="typing"] .fc-orb i { animation: none; opacity: 0; }
+.fc-cap[data-state="typing"] .fc-orb i:nth-child(2) { opacity: 1; transform: scaleY(0.9); animation: fc-caret 1.1s ease-in-out infinite; }
+@keyframes fc-caret { 0%, 45% { opacity: 1; } 70% { opacity: 0.3; } 100% { opacity: 1; } }
+
+/* waiting for the person: still, in the accent; stopped / handed off: still and quiet; a warning: its colour */
+.fc-cap[data-state="confirming"] .fc-orb { color: var(--accent-text); }
+.fc-cap[data-state="confirming"] .fc-orb i { animation: none; transform: scaleY(0.5); }
+.fc-cap[data-state="handed_off"] .fc-orb, .fc-cap[data-state="stopped"] .fc-orb { color: var(--secondary); }
+.fc-cap[data-state="stopped"] .fc-orb i { animation: none; transform: scaleY(0.22); }
+.fc-cap[data-tone="warn"] .fc-orb { color: var(--warn); }
+.fc-cap[data-tone="warn"] .fc-orb i { animation: none; transform: scaleY(0.5); }
+
+/* ---- the line: caption | one-line message | text field (one at a time, cross-faded). Large and clear. */
+.fc-line {
+  --ml: 0px;
+  --mr: 0px;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin-left: -4px;                     /* 4 pt of room for the first word's glow */
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 590;
+  line-height: var(--cap-h);
+  letter-spacing: -0.012em;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+}
+.fc-line.overflow { --ml: 36px; }
+.fc-cap:hover .fc-line, .fc-cap:focus-within .fc-line { --mr: 38px; }
+.fc-cap[data-line="input"] .fc-line { --mr: 0px; --ml: 0px; }
+.fc-line > * { position: absolute; left: 4px; top: 0; height: 100%; white-space: nowrap; transition: opacity 180ms ease; }
+
+.fc-words { color: var(--label); opacity: 0; transition: transform 300ms var(--ease), opacity 180ms ease; will-change: transform; }
+.fc-words.fading { opacity: 0; transition: opacity 320ms ease; }
+.fc-w { display: inline-block; vertical-align: middle; line-height: 24px; margin-top: -1px; transition: color 600ms ease, text-shadow 600ms ease; animation: fc-word-in 260ms var(--ease) 1; }
+.fc-w + .fc-w { margin-left: 0.3em; }
+.fc-w.hit { color: var(--accent-text); transition-duration: 120ms; }
+@keyframes fc-word-in { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+.fc-ph { color: var(--secondary); font-weight: 500; opacity: 0; }
+.fc-msg { right: 0; color: var(--label); font-weight: 600; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+.fc-msg .sub { margin-left: 0.6em; font-weight: 500; color: var(--secondary); }
+.fc-msg.step { font-weight: 590; }
+.fc-msg .main.more { font-weight: 500; }
+.fc-msg.swap { animation: fc-msg-in 240ms var(--ease) 1; }
+@keyframes fc-msg-in { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.fc-input {
+  right: 0;
+  width: calc(100% - 4px);
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--label);
+  caret-color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fc-input::placeholder { color: var(--secondary); font-weight: 400; }
+
+.fc-cap[data-line="caption"] .fc-words { opacity: 1; }
+.fc-cap[data-line="caption"] .fc-words.fading { opacity: 0; }
+.fc-cap[data-line="placeholder"] .fc-ph { opacity: 1; }
+.fc-cap[data-line="message"] .fc-msg { opacity: 1; }
+.fc-cap[data-line="input"] .fc-input { opacity: 1; pointer-events: auto; cursor: text; }
+.fc-cap[data-line="input"] { cursor: text; }
+/* the field has the keyboard: an accent edge says so (inset: it stays inside the glass) */
+.fc-cap[data-line="input"].fc-surface { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-line); }
+/* in the Mac shell the window draws the drop shadow: a page shadow here would be cut off at the window's edge
+   and show as a grey frame around the capsule (seen on the real screen 12-15) */
+.fc-native .fc-cap[data-line="input"].fc-surface { box-shadow: 0 0 0 0.5px var(--edge), inset 0 0 0 1.5px var(--accent-line); }
+.fc-native.fc-pageshadow .fc-cap[data-line="input"].fc-surface { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-line); }
+.fc-opaque .fc-cap[data-line="input"].fc-surface { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+
+/* ---- the tag (one slot): "Show me" in the dry-run mode, "Online" while the online agent works */
+.fc-tag {
+  flex: none;
+  height: 24px;
+  line-height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--secondary);
+  background: var(--fill-strong);
+  transition: opacity 160ms ease;
+}
+.fc-tag[hidden] { display: none; }
+.fc-tag.online { color: var(--accent-text); background: var(--accent-soft); }
+.fc-cap:hover .fc-tag, .fc-cap:focus-within .fc-tag { opacity: 0; }
+.fc-cap[data-line="input"] .fc-tag { opacity: 1; }
+
+/* ---- stop: only on hover (or keyboard focus), over the right end; nothing moves */
+.fc-stop {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--label);
+  background: var(--fill-strong);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 140ms ease, transform 200ms var(--spring), background-color 120ms ease;
+  cursor: pointer;
+}
+.fc-stop i { display: block; width: 10px; height: 10px; border-radius: 2.5px; background: currentColor; }
+.fc-cap:hover .fc-stop, .fc-stop:focus-visible { opacity: 1; transform: none; }
+.fc-stop:hover { background: var(--quaternary); }
+.fc-stop:active { transform: scale(0.92); }
+.fc-stop:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.fc-cap[data-line="input"] .fc-stop { display: none; }
+
+/* ------------------------------------------------------------------ the confirmation card */
+
+.fc-card-wrap { display: none; padding-bottom: 10px; }
+.fc-card-wrap.open, .fc-card-wrap.closing { display: block; }
+.fc-card {
+  border-radius: 24px;
+  padding: 16px 16px 14px 20px;
+  transform-origin: 50% 100%;
+}
+.fc-card-wrap.open .fc-card { animation: fc-card-in 380ms var(--spring) 1; }
+.fc-card-wrap.closing .fc-card { opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 140ms ease, transform 140ms ease; }
+@keyframes fc-card-in { from { opacity: 0; transform: translateY(12px) scale(0.94); } to { opacity: 1; transform: none; } }
+.fc-card .what { font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+.fc-card .why { margin-top: 2px; font-size: 13.5px; line-height: 18px; color: var(--secondary); overflow-wrap: anywhere; }
+.fc-card .full {
+  margin: 10px 4px 0 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--label);
+  background: var(--fill);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 96px;
+  overflow-y: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fc-card .actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+.fc-card button {
+  height: 32px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 8px 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label);
+  background: var(--fill-strong);
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms var(--spring), filter 120ms ease;
+}
+.fc-card button.primary {
+  color: var(--on-accent);
+  background: linear-gradient(180deg, #2b93ff, #0a6cf0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(10, 108, 240, 0.35);
+}
+.fc-card button kbd {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--secondary);
+  background: var(--fill-strong);
+}
+.fc-card button.primary kbd { color: rgba(255, 255, 255, 0.92); background: rgba(255, 255, 255, 0.22); }
+.fc-card button:disabled { opacity: 0.55; cursor: default; }
+.fc-card button:not(:disabled):hover { filter: brightness(1.06); }
+.fc-card button.pressed, .fc-card button:not(:disabled):active { transform: scale(0.95); filter: brightness(0.94); }
+.fc-card button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ the ring (on the screen, at the target) */
+
+.fc-ring-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+.fc-ring {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2.5px var(--accent), 0 0 0 6px var(--accent-soft), 0 0 24px 4px var(--accent-soft), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  transform: scale(1.18);
+  transition: opacity 130ms ease-out, transform 320ms var(--spring);
+}
+.fc-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--accent-line);
+  opacity: 0;
+}
+.fc-ring.on { opacity: 1; transform: none; }
+.fc-ring.on::after { animation: fc-ring-out 520ms cubic-bezier(0.16, 0.8, 0.3, 1) 40ms 1 both; }
+.fc-ring.off { opacity: 0; transform: scale(1.03); transition: opacity 220ms ease-out, transform 220ms ease-out; }
+@keyframes fc-ring-out {
+  from { opacity: 0.75; box-shadow: 0 0 0 2px var(--accent-line); }
+  to { opacity: 0; box-shadow: 0 0 0 20px var(--accent-line); }
+}
+.fc-ring-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 15px;
+  color: var(--label);
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  backdrop-filter: blur(22px) saturate(200%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--rim);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.fc-ring-label.on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .fc-cap, .fc-ring, .fc-ring.off, .fc-card-wrap.closing .fc-card { transform: none; }
+  .fc-orb i { transform: scaleY(0.5); }
+}
+
+.fc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

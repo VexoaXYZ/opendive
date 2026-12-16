@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "name": "typing",
+ "short": "Live typing",
+ "title": "Types where you are, as you speak",
+ "blurb": "The text appears in the document itself, about a word behind speech. Nothing is mirrored in the capsule: its orb becomes a caret while it types.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "type i will be there at five and bring the snacks"
+ ],
+ "duration": 8.474,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "TextEdit",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": true,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "type", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "TextEdit", "candidates": 50, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "i", "revised": false},
+  {"v": 1, "type": "state", "t": 1.503, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 1.769, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "action", "t": 1.769, "id": 1, "candidate": "route:type", "kind": "route", "tier": "change", "label": "Type text", "past": "Typed the text", "would": "Would type text", "app": "TextEdit", "rect": null, "words": [0, 1], "trigger": 1, "own": false, "end_signal": null, "who": "2b:hold-text", "mode": "act"},
+  {"v": 1, "type": "typing", "t": 1.769, "action": 1, "phase": "start", "text": "", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "state", "t": 1.769, "state": "typing", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "will", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.177, "action": 1, "phase": "update", "text": "i", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "be", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.577, "action": 1, "phase": "update", "text": "i will", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "there", "revised": false},
+  {"v": 1, "type": "typing", "t": 2.977, "action": 1, "phase": "update", "text": "i will be", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "at", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.377, "action": 1, "phase": "update", "text": "i will be there", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "five", "revised": false},
+  {"v": 1, "type": "typing", "t": 3.777, "action": 1, "phase": "update", "text": "i will be there at", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "and", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.177, "action": 1, "phase": "update", "text": "i will be there at five", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 4.3, "i": 8, "text": "bring", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.58, "action": 1, "phase": "update", "text": "i will be there at five and", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 4.7, "i": 9, "text": "the", "revised": false},
+  {"v": 1, "type": "typing", "t": 4.98, "action": 1, "phase": "update", "text": "i will be there at five and bring", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "word", "t": 5.1, "i": 10, "text": "snacks", "revised": false},
+  {"v": 1, "type": "typing", "t": 5.38, "action": 1, "phase": "update", "text": "i will be there at five and bring the", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "typing", "t": 5.874, "action": 1, "phase": "update", "text": "i will be there at five and bring the snacks", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "timing", "t": 5.874, "action": 1, "word_to_action_ms": 774.0, "own": false},
+  {"v": 1, "type": "typing", "t": 5.874, "action": 1, "phase": "commit", "text": "i will be there at five and bring the snacks", "target": "type into the focused field of TextEdit", "enter": false, "live": "type", "removed": 0, "reason": ""},
+  {"v": 1, "type": "result", "t": 5.874, "action": 1, "status": "done", "label": "Typed the text", "why": "", "reason": "", "ms": 0.0},
+  {"v": 1, "type": "state", "t": 5.874, "state": "listening", "prev": "typing"},
+  {"v": 1, "type": "command", "t": 5.874, "phase": "end", "utterance": "type i will be there at five and bring the snacks", "stopped": false},
+  {"v": 1, "type": "state", "t": 7.474, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] TextEdit: 50 candidates (capture 170 ms, encode 190 ms)",
+  "   1 type           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 i              -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] start: type into the focused field of TextEdit",
+  "   3 will           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i",
+  "   4 be             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will",
+  "   5 there          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be",
+  "   6 at             -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there",
+  "   7 five           -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at",
+  "   8 and            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five",
+  "   9 bring          -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and",
+  "  10 the            -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and bring",
+  "  11 snacks         -> wait  (2b:hold-text)  [gate open, 2B: route:type]  small 3 ms  big 266 ms",
+  "  [typing] i will be there at five and bring the",
+  "  11 snacks         -> route:type  (2b:end) [end_of_speech, for 'type i will be there at five and bring the snacks']  [gate open, 2B: route:type, acted at the end signal (end_of_speech)]",
+  "  [typing] i will be there at five and bring the snacks",
+  "  [commit] (no Enter) 'i will be there at five and bring the snacks'"
+ ]
+}

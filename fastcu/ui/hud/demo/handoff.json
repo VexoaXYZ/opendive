@@ -1,0 +1,129 @@
+{
+ "v": 1,
+ "name": "handoff",
+ "short": "Hand-off",
+ "title": "Hands off what needs reasoning",
+ "blurb": "“plan my week” is not one step on the screen: it needs the online agent. Local only is on (the default), so nothing is sent anywhere and one line says so.",
+ "mode": "act",
+ "wps": 2.5,
+ "lines": [
+  "plan my week and book dinner on friday"
+ ],
+ "duration": 7.0,
+ "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model scores, modelled timing (scripts/ui_record_demo.py)",
+ "screen": {
+  "size": [
+   1440,
+   900
+  ],
+  "note": "simulated desktop (a drawing of the test fixture), not a capture of a real Mac",
+  "front": "Finder",
+  "apps": {
+   "Finder": {
+    "frame": [
+     150,
+     66,
+     880,
+     540
+    ],
+    "title": "Downloads",
+    "running": true,
+    "elements": [
+     {
+      "label": "Back",
+      "frame": [
+       330,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Share",
+      "frame": [
+       766,
+       79,
+       30,
+       28
+      ]
+     },
+     {
+      "label": "Search",
+      "frame": [
+       808,
+       81,
+       206,
+       24
+      ]
+     }
+    ]
+   },
+   "TextEdit": {
+    "frame": [
+     300,
+     84,
+     760,
+     520
+    ],
+    "title": "Untitled",
+    "running": false,
+    "elements": []
+   },
+   "Terminal": {
+    "frame": [
+     280,
+     110,
+     720,
+     420
+    ],
+    "title": "Terminal",
+    "running": false,
+    "elements": []
+   },
+   "Spotify": {
+    "frame": [
+     230,
+     60,
+     960,
+     590
+    ],
+    "title": "Spotify",
+    "running": false,
+    "elements": []
+   }
+  }
+ },
+ "scripted": "",
+ "events": [
+  {"v": 1, "type": "hello", "t": 0.0, "mode": "act", "engine": "fastcu", "source": "demo"},
+  {"v": 1, "type": "state", "t": 0.0, "state": "idle", "prev": null},
+  {"v": 1, "type": "handoff_mode", "t": 0.0, "mode": "local", "available": true, "label": "claude-opus-5-5 · Anthropic API", "why": ""},
+  {"v": 1, "type": "state", "t": 0.6, "state": "listening", "prev": "idle"},
+  {"v": 1, "type": "command", "t": 1.1, "phase": "start"},
+  {"v": 1, "type": "word", "t": 1.1, "i": 0, "text": "plan", "revised": false},
+  {"v": 1, "type": "step", "t": 1.46, "step": 0, "app": "Finder", "candidates": 58, "capture_ms": 360.0, "rescreen": false},
+  {"v": 1, "type": "word", "t": 1.5, "i": 1, "text": "my", "revised": false},
+  {"v": 1, "type": "word", "t": 1.9, "i": 2, "text": "week", "revised": false},
+  {"v": 1, "type": "word", "t": 2.3, "i": 3, "text": "and", "revised": false},
+  {"v": 1, "type": "state", "t": 2.3, "state": "thinking", "prev": "listening"},
+  {"v": 1, "type": "state", "t": 2.566, "state": "listening", "prev": "thinking"},
+  {"v": 1, "type": "state", "t": 2.566, "state": "handed_off", "prev": "listening"},
+  {"v": 1, "type": "word", "t": 2.7, "i": 4, "text": "book", "revised": false},
+  {"v": 1, "type": "word", "t": 3.1, "i": 5, "text": "dinner", "revised": false},
+  {"v": 1, "type": "word", "t": 3.5, "i": 6, "text": "on", "revised": false},
+  {"v": 1, "type": "word", "t": 3.9, "i": 7, "text": "friday", "revised": false},
+  {"v": 1, "type": "handoff", "t": 4.4, "text": "plan my week and book dinner on friday", "connected": false, "route": "local", "note": "Needs the online agent. Local only is on."},
+  {"v": 1, "type": "command", "t": 4.4, "phase": "end", "utterance": "plan my week and book dinner on friday", "stopped": false},
+  {"v": 1, "type": "state", "t": 4.4, "state": "listening", "prev": "handed_off"},
+  {"v": 1, "type": "state", "t": 6.0, "state": "idle", "prev": "listening"}
+ ],
+ "log": [
+  "  [screen] Finder: 58 candidates (capture 170 ms, encode 190 ms)",
+  "   1 plan           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   2 my             -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 week           -> wait  (gate)  [gate closed]  small 3 ms",
+  "   3 week           -> @handoff  (2b:end) [connective, for 'plan my week']  [gate closed, 2B: wait, @handoff at the end signal (connective)]  big 266 ms",
+  "  [hand-off] needs reasoning: the rest of the command goes to the agent",
+  "  [hand-off] needs the online agent; local only is on, nothing was sent: 'plan my week and book dinner on friday'"
+ ]
+}

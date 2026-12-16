@@ -114,9 +114,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 - **Floating HUD & Target Ring (`fastcu/ui/win.py`)**: Native transparent, non-activating floating
   HUD capsule + click-through target ring rendered with `PySide6` (`QWebEngineView`), system tray
   icon, Win32 `RegisterHotKey`, and low-level `WH_KEYBOARD_LL` / `WH_MOUSE_LL` hooks.
-- **Speech & ML**: Supports three local ASR backends (`--asr auto|whisper|parakeet|earlybird`):
-  - **`whisper`** (`faster-whisper` `large-v3-turbo`, CUDA `float16` default on Windows): best for British & regional English accents with `initial_prompt` name biasing (~100 ms per decode on RTX 4070 SUPER).
-  - **`parakeet`** (`onnx-asr` `nemo-parakeet-tdt-0.6b-v2`): ultra-fast NVIDIA FastConformer TDT transducer with zero silence hallucinations.
+- **Speech & ML**: Supports three local ASR backends (`--asr auto|parakeet|whisper|earlybird`):
+  - **`parakeet`** (`onnx-asr` `nemo-parakeet-tdt-0.6b-v2`, CUDA default on Windows): ultra-fast NVIDIA FastConformer TDT transducer (~34 ms per decode on RTX 4070 SUPER) with zero silence hallucinations.
+  - **`whisper`** (`faster-whisper` `large-v3-turbo`, CUDA `float16`): strong on British & regional English accents with Silero VAD and anti-hallucination filtering (~100 ms per decode on RTX 4070 SUPER).
   - **`earlybird`** (`sahilmahendrakar/Earlybird-29M`): lightweight 29M CPU streaming recognizer (~12 ms per 80 ms step).
 
 ## Status

@@ -403,28 +403,44 @@ def _add_torch_cuda_dlls() -> None:
 
 def _text_to_hyp(text: str, final: bool = False) -> Hyp:
     """Plain transcript string -> [(word, conf)] for Listener/Committer.
-    Before end-of-speech, completed earlier words get high confidence (0.95) so they commit
-    mid-sentence, while the trailing word stays at 0.75 until the next word or a pause."""
-    words = [w for w in str(text or "").strip().split() if w]
+    Strips outer sentence punctuation (Parakeet/Whisper emit periods/commas) while keeping internal
+    apostrophes and dots (e.g. "don't", "google.com"). Before end-of-speech, omits the trailing
+    (potentially mid-syllable) word so non-causal ASR never emits cut-off fragments."""
+    words = [w.strip(".,!?;:\"'()[]") for w in str(text or "").strip().split()]
+    words = [w for w in words if w]
     if not words:
         return []
     if final:
         return [(w, 0.99) for w in words]
-    return [(w, 0.95 if i < len(words) - 1 else 0.75) for i, w in enumerate(words)]
+    return [(w, 0.95) for w in words[:-1]]
 
 
 _WHISPER_HALLUCINATIONS = frozenset((
     "thank you", "thank you.", "thanks for watching", "thanks for watching.",
     "you", "you.", "bye", "bye.", "subtitles by", "mbc", "amara.org",
+    "thank you for watching", "thank you for watching.", "see you next time",
 ))
+
+
+def _is_repetitive(words: list[str]) -> bool:
+    """Detect Whisper autoregressive repetition loops (e.g. 'node js node js node js')."""
+    if len(words) < 6:
+        return False
+    low = [w.casefold() for w in words]
+    # Check 1-word, 2-word, or 3-word consecutive repeats (3+ times in a row)
+    for k in (1, 2, 3):
+        for i in range(len(low) - 3 * k + 1):
+            if low[i:i + k] == low[i + k:i + 2 * k] == low[i + 2 * k:i + 3 * k]:
+                return True
+    return False
 
 
 class FasterWhisperRecognizer:
     """GPU-accelerated streaming speech recognizer via faster-whisper (CTranslate2).
 
     Default model: 'large-v3-turbo' (float16 on CUDA; int8 on CPU). Excellent on British English
-    and regional accents, supports initial_prompt biasing for known apps/people/sites, and runs
-    in ~50-120 ms per decode on an NVIDIA RTX GPU.
+    and regional accents, with strict silence/hallucination filtering so holding push-to-talk
+    before speaking never emits phantom text.
     """
 
     DEFAULT_WHISPER = "large-v3-turbo"
@@ -437,10 +453,10 @@ class FasterWhisperRecognizer:
         self.language = language
         self.decode_every = max(1, int(decode_every))
         self.wm = None
-        self._prompt: str | None = None
         self._buf: list[np.ndarray] = []
         self._samples = 0
         self._step_i = 0
+        self._speech_seen = False
         self._last_hyp: Hyp = []
         self.steps, self.compute_s = 0, 0.0
 
@@ -471,29 +487,25 @@ class FasterWhisperRecognizer:
     def warm_up(self) -> float:
         self.load()
         t = time.perf_counter()
-        self._decode(np.zeros(SR, dtype=np.float32), final=True)
+        # Real short forward pass to warm CUDA kernels
+        list(self.wm.transcribe(
+            np.zeros(SR, dtype=np.float32), language=self.language, beam_size=1,
+            condition_on_previous_text=False, without_timestamps=True,
+        )[0])
         return (time.perf_counter() - t) * 1000
-
-    def set_names(self, names, **kw) -> int:
-        """Bias Whisper toward known people, sites, and app names via initial_prompt."""
-        cleaned = [str(n).strip() for n in (names or []) if str(n).strip()]
-        if not cleaned:
-            self._prompt = None
-            return 0
-        # Keep prompt concise so Whisper doesn't echo it; prioritise people/sites/short app names
-        sample = cleaned[:80]
-        self._prompt = "British English desktop voice commands. Names and apps: " + ", ".join(sample) + "."
-        return len(sample)
 
     def start(self) -> None:
         self.load()
-        self._buf, self._samples, self._step_i, self._last_hyp = [], 0, 0, []
+        self._buf, self._samples, self._step_i = [], 0, 0
+        self._speech_seen = False
+        self._last_hyp = []
 
     def _decode(self, audio: np.ndarray, final: bool = False) -> Hyp:
-        if len(audio) < int(0.18 * SR):
+        if len(audio) < int(0.20 * SR):
             return []
+        peak = float(np.max(np.abs(audio)))
         rms = float(np.sqrt(np.mean(np.square(audio, dtype=np.float64))))
-        if rms < 1e-4:
+        if peak < 0.015 or rms < 0.002:
             return []
         t = time.perf_counter()
         segs, _ = self.wm.transcribe(
@@ -503,13 +515,33 @@ class FasterWhisperRecognizer:
             best_of=1,
             temperature=0.0,
             condition_on_previous_text=False,
-            vad_filter=False,
+            vad_filter=True,
+            vad_parameters={"min_silence_duration_ms": 250, "speech_pad_ms": 150},
             without_timestamps=True,
-            initial_prompt=self._prompt,
+            no_speech_threshold=0.55,
+            log_prob_threshold=-0.9,
+            compression_ratio_threshold=2.0,
+            repetition_penalty=1.15,
+            no_repeat_ngram_size=3,
         )
-        text = " ".join(s.text.strip() for s in segs).strip()
+        kept = []
+        for s in segs:
+            # Drop low-confidence / high-no-speech / looped segments
+            if getattr(s, "no_speech_prob", 0.0) > 0.55:
+                continue
+            if getattr(s, "compression_ratio", 0.0) > 2.2:
+                continue
+            if getattr(s, "avg_logprob", 0.0) < -1.0:
+                continue
+            txt = s.text.strip()
+            if txt:
+                kept.append(txt)
+        text = " ".join(kept).strip()
         self.compute_s += time.perf_counter() - t
-        if rms < 0.004 and text.casefold() in _WHISPER_HALLUCINATIONS:
+        if not text or text.casefold() in _WHISPER_HALLUCINATIONS:
+            return []
+        words = text.split()
+        if _is_repetitive(words):
             return []
         return _text_to_hyp(text, final=final)
 
@@ -521,20 +553,24 @@ class FasterWhisperRecognizer:
             return []
         self._buf.append(c)
         self._samples += len(c)
+        if not self._speech_seen and float(np.max(np.abs(c))) >= 0.02:
+            self._speech_seen = True
         n_steps = max(1, len(c) // STEP)
         self.steps += n_steps
         self._step_i += n_steps
-        if self._step_i >= self.decode_every and self._samples >= int(0.24 * SR):
+        # Wait until real speech has occurred (prevents silence hallucinations while holding Ctrl+Alt)
+        if self._speech_seen and self._step_i >= self.decode_every and self._samples >= int(0.32 * SR):
             self._step_i = 0
             audio = np.concatenate(self._buf)
             self._last_hyp = self._decode(audio, final=False)
         return [list(self._last_hyp) for _ in range(n_steps)]
 
     def finish(self) -> Hyp:
-        if not self._buf:
+        if not self._buf or not self._speech_seen:
+            self._buf, self._samples, self._step_i, self._speech_seen = [], 0, 0, False
             return []
         audio = np.concatenate(self._buf)
-        self._buf, self._samples, self._step_i = [], 0, 0
+        self._buf, self._samples, self._step_i, self._speech_seen = [], 0, 0, False
         hyp = self._decode(audio, final=True)
         self._last_hyp = hyp
         return list(hyp)
@@ -557,6 +593,7 @@ class ParakeetRecognizer:
         self._buf: list[np.ndarray] = []
         self._samples = 0
         self._step_i = 0
+        self._speech_seen = False
         self._last_hyp: Hyp = []
         self.steps, self.compute_s = 0, 0.0
 
@@ -569,8 +606,12 @@ class ParakeetRecognizer:
             import onnxruntime as ort
         except ImportError as e:
             raise VoiceUnavailable(
-                f"Parakeet ASR needs onnx-asr ({e}): uv pip install onnx-asr onnxruntime-gpu"
+                f"Parakeet ASR needs onnx-asr ({e}): uv pip install onnx-asr \"onnxruntime-gpu<1.24\""
             ) from e
+        try:
+            ort.set_default_logger_severity(3)             # suppress harmless ONNX graph warnings
+        except Exception:
+            pass
         avail = ort.get_available_providers()
         providers = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in avail] or ["CPUExecutionProvider"]
         self.provider = providers[0]
@@ -580,15 +621,21 @@ class ParakeetRecognizer:
     def warm_up(self) -> float:
         self.load()
         t = time.perf_counter()
-        self._decode(np.zeros(SR, dtype=np.float32), final=True)
+        self.pm.recognize(np.zeros(SR, dtype=np.float32), sample_rate=SR)
         return (time.perf_counter() - t) * 1000
 
     def start(self) -> None:
         self.load()
-        self._buf, self._samples, self._step_i, self._last_hyp = [], 0, 0, []
+        self._buf, self._samples, self._step_i = [], 0, 0
+        self._speech_seen = False
+        self._last_hyp = []
 
     def _decode(self, audio: np.ndarray, final: bool = False) -> Hyp:
         if len(audio) < int(0.16 * SR):
+            return []
+        peak = float(np.max(np.abs(audio)))
+        rms = float(np.sqrt(np.mean(np.square(audio, dtype=np.float64))))
+        if peak < 0.015 or rms < 0.002:
             return []
         t = time.perf_counter()
         text = self.pm.recognize(audio, sample_rate=SR)
@@ -603,20 +650,23 @@ class ParakeetRecognizer:
             return []
         self._buf.append(c)
         self._samples += len(c)
+        if not self._speech_seen and float(np.max(np.abs(c))) >= 0.02:
+            self._speech_seen = True
         n_steps = max(1, len(c) // STEP)
         self.steps += n_steps
         self._step_i += n_steps
-        if self._step_i >= self.decode_every and self._samples >= int(0.24 * SR):
+        if self._speech_seen and self._step_i >= self.decode_every and self._samples >= int(0.24 * SR):
             self._step_i = 0
             audio = np.concatenate(self._buf)
             self._last_hyp = self._decode(audio, final=False)
         return [list(self._last_hyp) for _ in range(n_steps)]
 
     def finish(self) -> Hyp:
-        if not self._buf:
+        if not self._buf or not self._speech_seen:
+            self._buf, self._samples, self._step_i, self._speech_seen = [], 0, 0, False
             return []
         audio = np.concatenate(self._buf)
-        self._buf, self._samples, self._step_i = [], 0, 0
+        self._buf, self._samples, self._step_i, self._speech_seen = [], 0, 0, False
         hyp = self._decode(audio, final=True)
         self._last_hyp = hyp
         return list(hyp)

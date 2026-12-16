@@ -936,7 +936,20 @@ class WinReader:
 
     def activate(self, name: str, launch: bool = True, timeout: float = 15.0, settle: float = 0.5) -> dict:
         """Bring a Windows app to the front (launching it if not running); waits until it is frontmost."""
-        running = [r for r in self.running_apps() if app_matches(r, name)]
+        if self._installed_cache is None:
+            self._installed_cache = scan_apps_win()
+        # Match by display name too when caller passed a launch path (e.g. shell:AppsFolder\... or .lnk)
+        match_names = [name]
+        for a in self._installed_cache:
+            if a["path"].casefold() == name.strip().casefold() and a["name"] not in match_names:
+                match_names.append(a["name"])
+                if a.get("bundle_id"):
+                    match_names.append(a["bundle_id"])
+
+        def _matches(rec) -> bool:
+            return any(app_matches(rec, m) for m in match_names)
+
+        running = [r for r in self.running_apps() if _matches(r)]
         if running:
             hwnd = running[0].get("hwnd")
             if hwnd and self._focus_hwnd(hwnd):
@@ -956,13 +969,13 @@ class WinReader:
         nudged = False
         while time.monotonic() < deadline:
             f = self.front()
-            if app_matches(f, name) or (f and running and f.get("pid") == running[0].get("pid")):
+            if _matches(f) or (f and running and f.get("pid") == running[0].get("pid")):
                 if settle > 0:
                     self.pump(settle)
                 return self.front() or f
             if not nudged and time.monotonic() > deadline - timeout * 0.7:
                 for rec in self.running_apps():
-                    if app_matches(rec, name) and rec.get("hwnd"):
+                    if _matches(rec) and rec.get("hwnd"):
                         self._focus_hwnd(rec["hwnd"])
                         nudged = True
                         break

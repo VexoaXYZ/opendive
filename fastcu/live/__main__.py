@@ -576,10 +576,10 @@ def make_voice_source(a):
             asr = "earlybird"
         elif sys.platform == "win32":
             import importlib.util as _iu
-            if _iu.find_spec("faster_whisper") is not None:
-                asr = "whisper"
-            elif _iu.find_spec("onnx_asr") is not None:
+            if _iu.find_spec("onnx_asr") is not None:
                 asr = "parakeet"
+            elif _iu.find_spec("faster_whisper") is not None:
+                asr = "whisper"
             else:
                 asr = "earlybird"
         else:

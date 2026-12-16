@@ -230,7 +230,12 @@ def scan_apps_win(roots=None, max_depth: int = 3) -> list[dict]:
             "bundle_id": bundle_id or _bundle_id(name, path),
         })
 
-    # 1. Start Menu .lnk shortcuts (most accurate user-facing app names; os.startfile opens .lnk directly)
+    # 1. Curated Windows built-in apps first (direct executables like notepad.exe / calc.exe / wt.exe
+    #    launch reliably and match foreground window names cleanly instead of shell:AppsFolder AUMIDs)
+    for name, target, bid in BUILTIN_APPS:
+        add(name, target, "Windows", bid)
+
+    # 2. Start Menu .lnk shortcuts (most accurate user-facing app names; os.startfile opens .lnk directly)
     scan_roots = _start_menu_roots() if roots is None else roots
 
     def visit(folder: str, label: str, depth: int) -> None:
@@ -253,16 +258,12 @@ def scan_apps_win(roots=None, max_depth: int = 3) -> list[dict]:
     for folder, label in scan_roots:
         visit(folder, label, 1)
 
-    # 2. Well-known Store / UWP packages (e.g. Spotify from Microsoft Store)
+    # 3. Well-known Store / UWP packages (e.g. Spotify, WhatsApp from Microsoft Store)
     for rec in _scan_uwp_packages():
         add(rec["name"], rec["path"], rec["root"], rec["bundle_id"])
 
-    # 3. Registry App Paths
+    # 4. Registry App Paths
     for rec in _scan_registry_app_paths():
         add(rec["name"], rec["path"], rec["root"], rec["bundle_id"])
-
-    # 4. Curated Windows built-in apps
-    for name, target, bid in BUILTIN_APPS:
-        add(name, target, "Windows", bid)
 
     return out

@@ -48,7 +48,10 @@ from . import slots as SL
 from .screen import Screen
 
 DONE, FAILED, UNSUPPORTED, DRY_RUN, BLOCKED, STALE = "done", "failed", "unsupported", "dry_run", "blocked", "stale"
-TERMINAL_APPS = {"terminal", "iterm", "iterm2", "warp", "ghostty", "kitty", "alacritty", "wezterm", "hyper"}
+TERMINAL_APPS = {
+    "terminal", "iterm", "iterm2", "warp", "ghostty", "kitty", "alacritty", "wezterm", "hyper",
+    "windows terminal", "powershell", "pwsh", "command prompt", "cmd", "conhost", "mintty", "git bash", "wsl",
+}
 
 
 @dataclass
@@ -219,7 +222,24 @@ UNSUPPORTED_SYSTEM = {
     "restart": "deliberately not wired: final tier and ends the session (enable after the first sessions)",
     "shut_down": "deliberately not wired: final tier and ends the session (enable after the first sessions)",
 }
-# route id -> (method, target app for the allow-list). The slot value comes from fastcu.live.slots.
+WIN_SUPPORTED_SYSTEM = frozenset((
+    "volume_up", "volume_down", "mute", "brightness_up", "brightness_down",
+    "play_pause", "next_track", "previous_track", "dark_mode", "wifi",
+    "screenshot", "screenshot_selection", "screenshot_window", "screen_recording",
+    "mission_control", "show_desktop", "launchpad", "spotlight",
+    "notification_center", "control_center", "emoji_picker", "switch_app",
+    "system_settings", "force_quit", "lock_screen", "sleep_display", "sleep", "empty_trash",
+))
+WIN_LIVE_OPEN_KEY = {
+    "route:notes.new_note": "ctrl-n",
+    "route:textedit.new_document": "ctrl-n",
+    "route:calendar.new_event": "ctrl-n",
+    "route:finder.search": "ctrl-f",
+    "route:notes.search": "ctrl-f",
+    "route:system_settings.search": "ctrl-f",
+    "route:preview.find": "ctrl-f",
+    "route:obsidian.search": "ctrl-shift-f",
+}
 ROUTES = {
     "route:web.search": ("web_search", "web"),
     "route:web.open": ("web_open", "web"),
@@ -351,6 +371,30 @@ class Hands:
         self.allow = {a.casefold() for a in allow_apps} if allow_apps else None
         self.shot_dir = shot_dir
 
+    @property
+    def _is_win(self) -> bool:
+        return getattr(self.ops, "platform", "darwin") == "win32"
+
+    def _open_url_or_path(self, target: str, app: str | None = None):
+        if self._is_win and hasattr(self.ops, "open_target"):
+            return self.ops.open_target(target, app=app)
+        if app:
+            return self.ops.run(["/usr/bin/open", "-a", app, target])
+        return self.ops.run(["/usr/bin/open", target])
+
+    def _select_all_key(self) -> str:
+        return "ctrl-a" if self._is_win else "cmd-a"
+
+    def _doc_end_key(self) -> str:
+        return "ctrl-end" if self._is_win else "cmd-down"
+
+    def _is_spotify(self, info: dict) -> bool:
+        if not info:
+            return False
+        bid = (info.get("bundle_id") or "").casefold()
+        name = (info.get("name") or "").casefold()
+        return bid in (SPOTIFY_BUNDLE, "spotify") or name == "spotify"
+
     # -- checks shared by every kind
     def allowed(self, plan: Plan) -> bool:
         return self.allow is None or (plan.target_app or "").casefold() in self.allow
@@ -388,9 +432,14 @@ class Hands:
     # -- app
     def _plan_app(self, c, screen, ex, pending) -> Plan:
         target = ex.get("path") or c.text
-        p = Plan(c.id, "app", f"open -a {target}", c.text)
-        if ex.get("path") and not os.path.exists(ex["path"]) and not ex.get("running"):
-            p.problem = f"{ex['path']} is gone"
+        p = Plan(c.id, "app", f"open {target}" if self._is_win else f"open -a {target}", c.text)
+        path = ex.get("path") or ""
+        is_virtual = self._is_win and (
+            path.lower().startswith(("shell:", "ms-"))
+            or (not os.path.isabs(path) and path.lower().endswith(".exe"))
+        )
+        if path and not is_virtual and not os.path.exists(path) and not ex.get("running"):
+            p.problem = f"{path} is gone"
 
         def run():
             f = self.ops.activate(target)
@@ -434,7 +483,7 @@ class Hands:
         # "play <something>" in Spotify, and the thing on the screen is a link (a tile on Home): the press only
         # opens its page. Owner, 2026-12-15: "it correctly selects it once, but then doesnt hit the play button
         # on the next screen to actually start playing that". So the page's own Play follows.
-        then_play = (not is_text and role in ("AXLink", "link") and screen.front.get("bundle_id") == SPOTIFY_BUNDLE
+        then_play = (not is_text and role in ("AXLink", "link") and self._is_spotify(screen.front)
                      and says_play(pending) and not _norm(c.text).startswith(("play", "pause")))
         if then_play:
             p.what += ", then its page's Play"
@@ -472,6 +521,10 @@ class Hands:
               + " a.activate();")
 
         def run():
+            if self._is_win:
+                from ..win.tabs import switch_tab_win
+                ok = switch_tab_win(self.ops.reader, b, int(w), int(i), c.text)
+                return _ok(p) if ok else _fail(p, f"could not switch to tab {i} in {b}")
             r = self.ops.osascript(js, js=True)
             return _ok(p) if r.returncode == 0 else _fail(p, (r.stderr or "").strip()[:200])
         p.run = run
@@ -481,6 +534,18 @@ class Hands:
     def _plan_system(self, c, screen, ex, pending) -> Plan:
         slug = c.id.split(":", 1)[1].rsplit("-", 1)[0] if c.id.startswith("sys:") else c.id
         p = Plan(c.id, "system", c.text, "system")
+        if self._is_win:
+            if slug not in WIN_SUPPORTED_SYSTEM:
+                p.problem = UNSUPPORTED_SYSTEM.get(slug, f"system action {slug!r} is not supported on Windows")
+                p.problem_status = UNSUPPORTED
+                return p
+            p.what = f"{c.text} (windows: {slug})"
+
+            def run_win():
+                ok, info = self.ops.system_action(slug, shot_dir=self.shot_dir)
+                return _ok(p, post=info or None) if ok else _fail(p, info or f"{slug} failed")
+            p.run = run_win
+            return p
         if slug in UNSUPPORTED_SYSTEM or slug not in SYSTEM:
             p.problem = UNSUPPORTED_SYSTEM.get(slug, f"system action {slug!r} has no executor")
             p.problem_status = UNSUPPORTED
@@ -585,6 +650,9 @@ class Hands:
                 return _fail(p, why)
             v = self._lead_space(pid, el, o.selection(el)) + v
             err = o.set_attr(el, "AXSelectedText", v)
+            if err != 0 and self._is_win:
+                o.type_text(v)
+                return _ok(p, post="typed via SendInput")
             if err != 0:
                 return _fail(p, f"could not insert the text (error {err})")
             got = o.attr(el, "AXValue")
@@ -594,22 +662,37 @@ class Hands:
             if done:
                 return _ok(p, post=done)
         if how == "web_search":
-            r = o.run(_open_argv("https://www.google.com/search?q=" + urllib.parse.quote_plus(v)))
+            url = "https://www.google.com/search?q=" + urllib.parse.quote_plus(v)
+            r = self._open_url_or_path(url, SK.browser()) if self._is_win else o.run(_open_argv(url))
         elif how == "web_open":
-            r = o.run(_open_argv(spoken_url(v)))
+            url = spoken_url(v)
+            r = self._open_url_or_path(url, SK.browser()) if self._is_win else o.run(_open_argv(url))
         elif how == "aside_search":
-            r = o.run(["/usr/bin/open", "-a", "Aside", "https://www.google.com/search?q=" + urllib.parse.quote_plus(v)])
+            url = "https://www.google.com/search?q=" + urllib.parse.quote_plus(v)
+            r = self._open_url_or_path(url, "Aside") if self._is_win else o.run(["/usr/bin/open", "-a", "Aside", url])
         elif how == "aside_open":
-            r = o.run(["/usr/bin/open", "-a", "Aside", spoken_url(v)])
+            url = spoken_url(v)
+            r = self._open_url_or_path(url, "Aside") if self._is_win else o.run(["/usr/bin/open", "-a", "Aside", url])
         elif how == "go_to_folder":
-            r = o.run(["/usr/bin/open", find_folder(v)])
+            r = self._open_url_or_path(find_folder(v))
         elif how == "spotify_search":
-            r = o.run(["/usr/bin/open", "spotify:search:" + urllib.parse.quote(v)])
+            r = self._open_url_or_path("spotify:search:" + urllib.parse.quote(v))
         elif how == "spotify_play":
             return self._spotify_play(p, v, search=True)
         elif how == "notes_new":
+            if self._is_win:
+                o.activate("Notepad")
+                o.key("ctrl-n")
+                o.wait(0.2)
+                o.type_text(v)
+                return _ok(p, post="typed into Notepad")
             r = o.osascript(f'tell application "Notes" to make new note with properties {{body:{_q(v)}}}')
         elif how == "terminal_run":
+            if self._is_win:
+                o.type_text(v)
+                o.wait(0.05)
+                o.key("return")
+                return _ok(p, post="entered into terminal")
             r = o.osascript(f'tell application "Terminal" to do script {_q(v)} in front window')
         else:
             return _fail(p, f"no executor for {how}")
@@ -623,7 +706,10 @@ class Hands:
             done = self._compose_here(sk)                  # Gmail is the page in front: its own Compose, no new tab
             if done:
                 return _ok(p, post=done)
-        r = o.run(["/usr/bin/open", sk.url] if sk.kind == "folder" else _open_argv(sk.url))
+        if self._is_win:
+            r = self._open_url_or_path(sk.url, None if sk.kind == "folder" else SK.browser())
+        else:
+            r = o.run(["/usr/bin/open", sk.url] if sk.kind == "folder" else _open_argv(sk.url))
         if r.returncode != 0:
             return _fail(p, (r.stderr or "").strip()[:200] or f"could not open the {'folder' if sk.kind == 'folder' else 'browser'}")
         if sk.kind != "draft":
@@ -785,7 +871,7 @@ class Hands:
             return None, "the text field here did not take the cursor; click in it first"
         el = o.focused_element(pid)
         if getattr(self, "focus_how", "") == "click" and o.attr(el, "AXValue"):
-            o.key("cmd-down")                              # a click lands mid-text: new text goes at the end
+            o.key(self._doc_end_key())                     # a click lands mid-text: new text goes at the end
             o.wait(0.05)
         return el, ""
 
@@ -802,7 +888,7 @@ class Hands:
         if field is None or not self._focus_in_page(pid, field, lambda e: _is_search_field(o, e)):
             return ""
         if o.attr(o.focused_element(pid), "AXValue"):
-            o.key("cmd-a")                                 # an earlier search is replaced, not added to
+            o.key(self._select_all_key())                  # an earlier search is replaced, not added to
             o.wait(0.05)
         o.type_text(q)
         o.wait(0.15)
@@ -855,7 +941,7 @@ class Hands:
     # accessibility tree, which Spotify (Chromium) builds only once AXManualAccessibility is set on it.
     def _spotify_pid(self):
         for a in self.ops.running_apps():
-            if a.get("regular") and (a.get("bundle_id") == SPOTIFY_BUNDLE or a.get("name") == "Spotify"):
+            if a.get("regular") and self._is_spotify(a):
                 return a.get("pid")
         return None
 
@@ -937,7 +1023,7 @@ class Hands:
         o, t0 = self.ops, time.monotonic()
         q = spotify_query(q)
         if search:
-            r = o.run(["/usr/bin/open", "spotify:search:" + urllib.parse.quote(q)])
+            r = self._open_url_or_path("spotify:search:" + urllib.parse.quote(q))
             if r.returncode != 0:
                 return _fail(p, (r.stderr or "").strip()[:200] or "could not open Spotify's search")
         deadline, scan, pid = t0 + SPOTIFY_WAIT_S, {}, None
@@ -969,7 +1055,7 @@ class Hands:
                     # the page is there but not on this search (Spotify was just brought forward and stayed on
                     # its home page): search once more; at once when the tree had to be asked for again
                     searched_at, searches = now, 2
-                    o.run(["/usr/bin/open", "spotify:search:" + urllib.parse.quote(q)])
+                    self._open_url_or_path("spotify:search:" + urllib.parse.quote(q))
                     deadline = max(deadline, now + SPOTIFY_WAIT_S)
                 # only on the page of THIS search: the field reads the query. (Until 2026-12-15 a tree without
                 # a field, or a top result without text, was taken after a wait: on the owner's Mac that
@@ -1021,7 +1107,7 @@ class Hands:
                     if search and searches < 2 and scan.get("field") is None and not page["field"] and \
                             now - searched_at >= SPOTIFY_SEE_RESEARCH_S:
                         searched_at, searches = now, 2      # the window still does not show this search
-                        o.run(["/usr/bin/open", "spotify:search:" + urllib.parse.quote(q)])
+                        self._open_url_or_path("spotify:search:" + urllib.parse.quote(q))
                         deadline = max(deadline, now + SPOTIFY_WAIT_S)
             if time.monotonic() >= deadline:
                 if pid is None:
@@ -1119,7 +1205,13 @@ class Hands:
                 return None
             if not asked and now >= until - SPOTIFY_FRONT_S / 2:
                 asked = True
-                o.run(["/usr/bin/open", "-b", SPOTIFY_BUNDLE])
+                if self._is_win:
+                    try:
+                        o.activate("Spotify", timeout=2.0)
+                    except Exception:
+                        pass
+                else:
+                    o.run(["/usr/bin/open", "-b", SPOTIFY_BUNDLE])
             o.wait(SPOTIFY_POLL_S)
 
     # -- Spotify by looking at its window (fastcu.live.see): the picture stays in memory, only what was read
@@ -1276,6 +1368,9 @@ class Hands:
         front = screen.front.get("name") or ""
         app = ROUTES.get(base, (None, None))[1] or c.app or front
         form = LIVE_FORMS.get(base)
+        if form is not None and self._is_win and base in WIN_LIVE_OPEN_KEY:
+            from dataclasses import replace as _dc_replace
+            form = _dc_replace(form, open_key=WIN_LIVE_OPEN_KEY[base])
         lt = LiveText(c.id, base, form or LiveForm(PREVIEW), PREVIEW,
                       LIVE_WHAT.get(base, c.text).format(app=front), app)
         lt.pid = screen.front.get("pid")
@@ -1289,7 +1384,7 @@ class Hands:
             lt.reason = f"{app!r} is not in the allowed apps"
             return lt
         if form.mode == TYPE and lt.terminal:
-            if front.casefold() != "terminal":
+            if not self._is_win and front.casefold() != "terminal":
                 lt.reason = f"cannot check that {front or 'the front app'} is at an idle prompt"
                 return lt
             busy = False if dry_run else self.ops.terminal_busy()
@@ -1385,7 +1480,7 @@ class Hands:
                     self._spotify_tree()
                     return ""
                 if text and text != old:
-                    r = self.ops.run(["/usr/bin/open", "spotify:search:" + urllib.parse.quote(text)])
+                    r = self._open_url_or_path("spotify:search:" + urllib.parse.quote(text))
                     if r.returncode != 0:
                         return (r.stderr or "").strip()[:200] or "open failed"
                 return ""

@@ -8,6 +8,10 @@ import wave
 
 import numpy as np
 import pytest
+try:
+    import torch  # noqa: F401  (load Windows DLLs before tests monkeypatch sys.platform = "darwin")
+except ImportError:
+    pass
 
 from fastcu.live import __main__ as cli
 from fastcu.live import voice as V
@@ -398,6 +402,8 @@ def test_name_bias_adds_to_the_tokens_that_go_on_a_known_name_and_never_starts_o
 
 def test_real_earlybird_reads_the_same_with_names_it_did_not_hear():
     """The recording says "open spotify": leaning to other names must not change a word of it."""
+    if not os.path.exists(SAMPLE):
+        pytest.skip(f"sample audio not in repo: {SAMPLE}")
     try:
         rec = V.EarlybirdRecognizer(os.environ.get("EARLYBIRD", V.DEFAULT_MODEL), local_only=True).load()
     except V.VoiceUnavailable as e:
@@ -431,7 +437,7 @@ def test_recordings_are_kept_per_utterance_on_this_computer_only(tmp_path):
     with wave.open(path) as w:
         assert w.getframerate() == 16000 and w.getnchannels() == 1 and 2.9 < w.getnframes() / 16000 < 3.2
     line = json.loads(open(tmp_path / "rec" / "manifest.jsonl").read())
-    assert line["emitted"] == "open notes" and line["file"] == path.rsplit("/", 1)[-1] and line["model"] == "m"
+    assert line["emitted"] == "open notes" and line["file"] == os.path.basename(path) and line["model"] == "m"
     assert r.save([], []) is None and r.n == 0              # nothing held: nothing written
     r.max_bytes = 0                                         # the folder is full: no more audio is kept
     for _ in range(25):

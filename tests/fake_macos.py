@@ -7,6 +7,7 @@ code is internally consistent; it cannot prove that the real pyobjc behaves this
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import types
@@ -230,7 +231,7 @@ class World:
             if cmd[2].rstrip("/").endswith((".appex", ".xpc")):      # what the real `open -a` does
                 return subprocess.CompletedProcess(cmd, 1, "", f"The application {cmd[2]} cannot be "
                                                    "opened because its executable is missing.")
-            target = cmd[2].rstrip("/").rsplit("/", 1)[-1].removesuffix(".app")
+            target = os.path.basename(cmd[2].rstrip("/\\")).removesuffix(".app")
             self.opened.append(target)
             if self.open_does_nothing:
                 return subprocess.CompletedProcess(cmd, 0, "", "")

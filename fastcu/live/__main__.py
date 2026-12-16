@@ -36,6 +36,18 @@ DEFAULT_POLICY = "whenbig"             # the owner's choice: change here (or --p
 POLICIES = ("whenbig", "endsignal", "old")   # "old" = "endsignal" (the name used before)
 
 
+def _default_device() -> str:
+    if sys.platform == "darwin":
+        return "mps"
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return "cuda"
+    except Exception:
+        pass
+    return "cpu"
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m fastcu.live", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -104,7 +116,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="whenbig: a model pair of fastcu/live/pairs.py (its small model, 2B adapter and dev-fitted "
                          f"settings file); default {DEFAULT_PAIR} (v2 = the pair before 2026-12-14, fitted for "
                          "--eagerness balanced). --small / --big still override the folders")
-    ap.add_argument("--device", default="mps", help="device for the 2B: mps | cuda")
+    ap.add_argument("--device", default=None, help="device for the 2B: mps | cuda | cpu (default: auto)")
+    ap.add_argument("--zeroshot", action="store_true",
+                    help="use the built-in local zero-shot matcher (rapidfuzz / MiniLM) instead of Kinglet checkpoints "
+                         "(also used automatically when Kinglet weights are not present locally)")
+    ap.add_argument("--semantic", action="store_true",
+                    help="with --zeroshot: also load sentence-transformers/all-MiniLM-L6-v2 for semantic matching")
     ap.add_argument("--offset-file", default=B.DEFAULT_OFFSET, help="the when-model's dev threshold file")
     ap.add_argument("--wait-offset", type=float, default=None, help="override the offset (default: from the file)")
     ap.add_argument("--slots", default=None, help="learned slot filler checkpoint folder (default: "
@@ -261,23 +278,42 @@ def main(argv=None) -> int:
             return listen(voice)
 
     from ..mac import permissions as P
-    from ..mac.ax import MacReader, MacUnavailable
     from .hands import Hands
-    from .macos import MacOps
     from .policy import Policy
     from .screen import Capturer
     from .session import Session
     from .speech import KeyboardSource, LineSource
 
-    try:
-        reader = MacReader()
-    except MacUnavailable as e:
-        print(f"cannot run the live loop: {e}", file=sys.stderr)
-        return P.EXIT_NOT_MAC
-    if not reader.trusted():
-        reader.prompt_trust()
-        print(P.accessibility_help(), file=sys.stderr)
-        return P.EXIT_ACCESSIBILITY
+    is_win = sys.platform == "win32"
+    if a.device is None:
+        a.device = _default_device()
+
+    if is_win:
+        from ..win.apps import scan_apps_win
+        from ..win.tabs import fetch_all_tabs_win
+        from ..win.uia import WinReader, WinUnavailable
+        from .windows import WinOps
+        try:
+            reader = WinReader()
+        except WinUnavailable as e:
+            print(f"cannot run the live loop: {e}", file=sys.stderr)
+            return P.EXIT_NOT_MAC
+        ops = WinOps(reader)
+        app_scanner, tab_fetcher = scan_apps_win, fetch_all_tabs_win
+    else:
+        from ..mac.ax import MacReader, MacUnavailable
+        from .macos import MacOps
+        try:
+            reader = MacReader()
+        except MacUnavailable as e:
+            print(f"cannot run the live loop: {e}", file=sys.stderr)
+            return P.EXIT_NOT_MAC
+        if not reader.trusted():
+            reader.prompt_trust()
+            print(P.accessibility_help(), file=sys.stderr)
+            return P.EXIT_ACCESSIBILITY
+        ops = MacOps(reader)
+        app_scanner, tab_fetcher = None, None
     if a.policy == "old":
         a.policy = "endsignal"
     whenbig = a.policy == "whenbig"
@@ -300,16 +336,18 @@ def main(argv=None) -> int:
         # (2026-12-15); a pair without live-text settings (v2) keeps the old behaviour
         from .pairs import live_text_settings_path
         a.live_text = live_text_settings_path(a.pair or DEFAULT_PAIR) is not None
+    use_zeroshot = bool(a.zeroshot)
+    explicit_models = a.small is not None or a.big is not None
     a.small = a.small or (pair["small_ckpt"] if pair else B.WHENBIG_SMALL if whenbig else B.DEFAULT_SMALL)
     a.big = a.big or (pair["adapter"] if pair else B.WHENBIG_BIG if whenbig else B.DEFAULT_BIG)
     keyboard = None if a.ui or a.line or voice is not None or not sys.stdin.isatty() else KeyboardSource()
-    asynchronous = whenbig and a.big != "none" and (a.async_2b or voice is not None)
-    if voice is not None and not asynchronous:
+    asynchronous = whenbig and a.big != "none" and not use_zeroshot and (a.async_2b or voice is not None)
+    if voice is not None and not asynchronous and not use_zeroshot:
         print("WARNING: voice with a synchronous policy: listening stalls during every 2B call "
               "(use the default whenbig policy with a 2B for the asynchronous path)", file=sys.stderr)
     try:
         offset, settings = None, None
-        if whenbig and not a.no_fetch:
+        if whenbig and not use_zeroshot and not a.no_fetch:
             # a pair's default checkpoints that are missing: fetched from the private weights repo
             # (Hugging Face sign-in, no AWS) and checked against the sha256 in pairs.py
             from . import weights as WT
@@ -320,8 +358,13 @@ def main(argv=None) -> int:
                 try:
                     WT.ensure(pname, log=lambda m: print(m, file=sys.stderr))
                 except WT.WeightsError as e:
-                    print(f"cannot fetch the models: {e}", file=sys.stderr)
-                    return 2
+                    if not explicit_models:
+                        print(f"note: Kinglet weights are not available locally ({e}). "
+                              "Falling back to built-in zero-shot mode (--zeroshot).", file=sys.stderr)
+                        use_zeroshot = True
+                    else:
+                        print(f"cannot fetch the models: {e}", file=sys.stderr)
+                        return 2
         if whenbig:
             from .policy_whenbig import load_settings
             from .policy_whenbig import DEFAULT_OPTIONS
@@ -331,20 +374,36 @@ def main(argv=None) -> int:
                                      hold_text=a.hold_text, live_text=a.live_text,
                                      text_connective=a.text_connective, text_start=a.text_start,
                                      text_typing=a.text_typing)
-            if a.big != "none":
-                B.check_whenbig_adapter(a.big, a.small)
+            if not use_zeroshot and a.big != "none":
+                try:
+                    B.check_whenbig_adapter(a.big, a.small)
+                except B.BrainError as e:
+                    if not explicit_models and "not found at" in str(e):
+                        print("note: Kinglet weights are not present locally; using built-in zero-shot mode (--zeroshot).",
+                              file=sys.stderr)
+                        use_zeroshot = True
+                    else:
+                        raise
         else:
             offset = a.wait_offset if a.wait_offset is not None else B.load_offset(a.offset_file)
-        small = B.BiencWhen(a.small, device=a.small_device, k=a.k or 32).load()
-        if a.big == "none":
-            print("WARNING: --big none: no 2B, the small model picks too. This is NOT the evaluated system.",
-                  file=sys.stderr)
-            big, merged = NoBig(small), None
+        if use_zeroshot:
+            from .zeroshot import ZeroShotBig, ZeroShotSmall
+            small = ZeroShotSmall(k=a.k or 16, semantic=a.semantic).load()
+            big, merged = ZeroShotBig(small), False
+            asynchronous = False
+            print(f"models: local zero-shot ({'MiniLM + rapidfuzz' if small.embedder else 'rapidfuzz'}; "
+                  f"fast path + skills active)", file=sys.stderr)
         else:
-            big = B.D1Which(a.big, base=a.base, device=a.device).load()
-            merged = big.merged
-            print(f"2B loaded in {big.load_s:.1f} s ({'merged' if merged else 'adapter'}); warm-up "
-                  f"{big.warm_up():.0f} ms", file=sys.stderr)
+            small = B.BiencWhen(a.small, device=a.small_device, k=a.k or 32).load()
+            if a.big == "none":
+                print("WARNING: --big none: no 2B, the small model picks too. This is NOT the evaluated system.",
+                      file=sys.stderr)
+                big, merged = NoBig(small), None
+            else:
+                big = B.D1Which(a.big, base=a.base, device=a.device).load()
+                merged = big.merged
+                print(f"2B loaded in {big.load_s:.1f} s ({'merged' if merged else 'adapter'}); warm-up "
+                      f"{big.warm_up():.0f} ms", file=sys.stderr)
     except B.BrainError as e:
         print(f"cannot load the models: {e}", file=sys.stderr)
         return 2
@@ -380,34 +439,43 @@ def main(argv=None) -> int:
         policy = WhenbigPolicy(small, big, settings, launch=BigWorker(big, events) if asynchronous else None)
     else:
         policy = Policy(small, big, wait_offset=offset)
-    capturer = Capturer(reader, tabs=a.tabs)
+    cap_kw = {}
+    if app_scanner is not None:
+        cap_kw["app_scanner"] = app_scanner
+    if tab_fetcher is not None:
+        cap_kw["tab_fetcher"] = tab_fetcher
+    capturer = Capturer(reader, tabs=a.tabs, **cap_kw)
     from . import slots as SL
     slots_path = a.slots if a.slots is not None else SL.DEFAULT_LEARNED
-    if not a.no_fetch:                      # a registered slot filler (pairs.py SLOT_FILLERS): fetched + sha256-checked
+    if not a.no_fetch and not use_zeroshot:  # a registered slot filler (pairs.py SLOT_FILLERS): fetched + sha256-checked
         from . import weights as WT
         try:
             WT.ensure_slot_filler(slots_path, log=lambda m: print(m, file=sys.stderr))
         except WT.WeightsError as e:
-            print(f"cannot fetch the slot filler: {e} (--slots none: the word rule)", file=sys.stderr)
-            return 2
-    filler = SL.load_learned(slots_path)
+            if a.slots is None:
+                print(f"note: learned slot filler unavailable ({e}); using heuristic word rule.", file=sys.stderr)
+                slots_path = "none"
+            else:
+                print(f"cannot fetch the slot filler: {e} (--slots none: the word rule)", file=sys.stderr)
+                return 2
+    filler = None if (use_zeroshot and a.slots is None) else SL.load_learned(slots_path)
     if filler is None and a.slots not in (None, "none"):
         print(f"cannot load the slot filler {a.slots!r} (meta.json, encoder/, head.pt)", file=sys.stderr)
         return 2
     print(f"slots: {'learned (' + slots_path + ')' if filler else 'heuristic (word rule)'}", file=sys.stderr)
     trace.log("slots", source="learned" if filler else "heuristic",
               path="/".join(os.path.normpath(slots_path).split(os.sep)[-2:]) if filler else None)
-    hands = Hands(MacOps(reader), allow_apps=allow, slots=filler)
-    if sys.platform == "darwin" and not a.no_see:
+    hands = Hands(ops, allow_apps=allow, slots=filler)
+    if sys.platform in ("darwin", "win32") and not a.no_see:
         why = ""
         try:
-            from .see import Seer
-            eyes = Seer()
+            from .see import Seer, WinSeer
+            eyes = WinSeer() if is_win else Seer()
             if eyes.allowed():
                 hands.see = eyes
             else:
                 why = "Screen Recording is not allowed for this terminal (nothing was asked for)"
-        except Exception as e:                       # no Vision, no numpy: the accessibility tree alone
+        except Exception as e:                       # no Vision/PIL, no numpy: the accessibility tree alone
             why = f"{type(e).__name__}: {e}"
         print("eyes: " + ("on (Spotify's window is looked at in memory; nothing is saved or sent)"
                           if hands.see is not None else f"off ({why})"), file=sys.stderr)
@@ -457,9 +525,13 @@ def main(argv=None) -> int:
           + (f" trace: {trace.path}" if trace.path else ""), file=sys.stderr)
     print(handoff_line(handoff), file=sys.stderr)
     if ui is not None:
-        from ..ui import mac as UI
         from ..ui.engine import Engine
-        from .macos import screen_off
+        if is_win:
+            from ..ui import win as UI
+            from .windows import screen_off_win as screen_off
+        else:
+            from ..ui import mac as UI
+            from .macos import screen_off
         engine = Engine(sess, ui, voice=voice, screen_off=screen_off)
         engine.listen_at_start = a.ui_listen
         engine.keep_warm_s = a.ui_keep_warm

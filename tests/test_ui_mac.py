@@ -115,7 +115,7 @@ def test_carbon_hot_key_failure_is_reported_and_cleans_up():
     # Carbon would register a system-wide hot key for the length of the test
     if sys.platform != "darwin":
         st = M.CarbonHotKey(49, M.FLAG_CTRL, lambda: None).register()
-        assert isinstance(st, str) and "OSError" in st
+        assert isinstance(st, str) and ("OSError" in st or "FileNotFoundError" in st)
 
 
 def test_a_callback_exception_never_reaches_carbon(capsys):

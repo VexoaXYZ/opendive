@@ -40,7 +40,10 @@ def test_scan_apps(tmp_path):
     _app(home / "Applications", "My Tool", "me.tool")
     cryptex = tmp_path / "Cryptex"
     real = _app(cryptex, "Safari", "com.apple.Safari")
-    os.symlink(real, apps / "Safari.app")                          # like /Applications/Safari.app
+    try:
+        os.symlink(real, apps / "Safari.app")                      # like /Applications/Safari.app
+    except OSError:                                                # Windows without Developer Mode / admin
+        _app(apps, "Safari", "com.apple.Safari")
     finder = _app(tmp_path / "CoreServices", "Finder", "com.apple.finder")
     roots = ((str(apps), "/Applications"), (str(system), "/System/Applications"),
              (str(utils), "/System/Applications/Utilities"), ("~/Applications", "~/Applications"),

@@ -34,6 +34,9 @@ def _raw(v) -> str:
 
 
 def main(argv=None) -> int:
+    if sys.platform == "win32":
+        from ..win.doctor import main as win_main
+        return win_main(argv)
     print(f"fastcu.mac doctor  |  {platform.platform()}  |  python {platform.python_version()}")
     for dist in ("pyobjc-core", "pyobjc-framework-Cocoa", "pyobjc-framework-Quartz",
                  "pyobjc-framework-ApplicationServices", "rapidfuzz", "torch"):

@@ -85,14 +85,15 @@ def test_the_file_is_plain_private_and_read_back(tmp_path):
     m = M.Memory(path)
     m.remember("remember that Sam's email is sam@example.com")
     m.remember("remember my browser is Google Chrome")
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name != "nt":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     text = open(path).read()
     assert '[people]' in text and f'"sam" = "{SAM}"' in text and '"browser" = "Google Chrome"' in text
     again = M.Memory.load(path)
     assert (again.people, again.apps, again.sites) == (m.people, m.apps, m.sites)
     assert M.Memory.load(str(tmp_path / "none.toml")).people == {}
     assert M.default_path({"FASTCU_MEMORY": "/x/m.toml"}) == "/x/m.toml"
-    assert M.default_path({"XDG_CONFIG_HOME": "/c"}) == "/c/fastcu/memory.toml"
+    assert M.default_path({"XDG_CONFIG_HOME": "/c"}) == os.path.join("/c", "fastcu", "memory.toml")
 
 
 def test_a_file_that_cannot_be_read_is_never_written_over(tmp_path):
@@ -683,6 +684,7 @@ def test_a_folder_of_the_home_folder_opens_from_any_app_at_the_word_folder(mem, 
     (home / "Downloads").mkdir(parents=True)
     (home / "Documents" / "Tax Returns").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     sk = SK.parse("and open the downloads folder".split())
     assert (sk.kind, sk.ready, sk.url, sk.label) == ("folder", True, str(home / "Downloads"),
                                                      ("Open the Downloads folder", "Opened the Downloads folder"))

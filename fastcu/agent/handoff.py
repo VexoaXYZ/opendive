@@ -115,6 +115,34 @@ class Handoff:
 def terminal_key_pressed(stream) -> bool:
     """The terminal REPL's "your input takes control back": a key is waiting on `stream` (a tty). The waiting
     characters are read and dropped. False when the stream cannot be polled."""
+    if os.name == "nt":
+        try:
+            if hasattr(stream, "isatty") and stream.isatty():
+                import msvcrt
+                got = False
+                while msvcrt.kbhit():
+                    msvcrt.getwch()
+                    got = True
+                return got
+            # Non-TTY pipe (e.g. unit tests): peek without blocking via Win32 PeekNamedPipe
+            import ctypes
+            from ctypes import wintypes
+            import msvcrt
+            fd = stream.fileno()
+            handle = msvcrt.get_osfhandle(fd)
+            avail = wintypes.DWORD(0)
+            k32 = ctypes.windll.kernel32
+            k32.PeekNamedPipe.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+                                          ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+            k32.PeekNamedPipe.restype = wintypes.BOOL
+            got = False
+            while k32.PeekNamedPipe(handle, None, 0, None, ctypes.byref(avail), None) and avail.value > 0:
+                if not os.read(fd, min(64, int(avail.value))):
+                    break
+                got = True
+            return got
+        except Exception:
+            return False
     try:
         import select
         fd = stream.fileno()

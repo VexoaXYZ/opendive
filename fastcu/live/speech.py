@@ -65,6 +65,17 @@ class KeyboardSource:
         self.out = out or sys.stdout
 
     def events(self) -> Iterator[WordEvent]:
+        if sys.platform == "win32":
+            import msvcrt
+
+            def getch() -> str:
+                ch = msvcrt.getwch()
+                if ch in ("\x00", "\xe0"):            # arrow / function key prefix: consume scan code
+                    msvcrt.getwch()
+                    return "\x00"
+                return ch
+            yield from self._read(getch)
+            return
         import termios
         import tty
         fd = self.stream.fileno()
@@ -113,7 +124,11 @@ class KeyboardSource:
     def ask(self, question: str) -> bool:
         """One key: y = yes, anything else = no (used by the confirm gate)."""
         self._echo(f"{question} [y/N] ")
-        ch = self.stream.read(1)
+        if sys.platform == "win32" and self.stream is sys.stdin:
+            import msvcrt
+            ch = msvcrt.getwch()
+        else:
+            ch = self.stream.read(1)
         self._echo((ch if ch.isprintable() else "") + "\n")
         return ch.lower() == "y"
 

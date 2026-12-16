@@ -141,7 +141,7 @@ def test_read_tour_and_time_parts(tmp_path):
     assert "skipped" in res["parts"]["tabs"]
 
 
-@pytest.mark.skipif(sys.platform == "darwin", reason="on a Mac this would run a real capture")
+@pytest.mark.skipif(sys.platform in ("darwin", "win32"), reason="on macOS/Windows this would run a real capture")
 def test_cli_refuses_politely_off_the_mac(capsys, tmp_path):
     code = cap_mod.main(["--out", str(tmp_path / "c")])
     assert code == 2 and "macOS" in capsys.readouterr().err

@@ -44,26 +44,78 @@ model; it is off by default.
 
 ## Get started
 
-You need an Apple Silicon Mac and Python 3.11 or newer.
+Requires Python 3.11 or newer (3.12 recommended) on **macOS (Apple Silicon)** or **Windows 10/11**.
+
+### macOS
 
 ```bash
-git clone https://github.com/sahilmahendrakar/opendive && cd opendive
+git clone https://github.com/VexoaXYZ/opendive && cd opendive
 uv venv --python 3.12 && uv pip install -r requirements.txt
 .venv/bin/python -m opendive
 ```
 
-> **The Kinglet weights are not public yet.** They are coming with our write-up on how we
-> post-trained them. Star or watch the repo to hear when they land.
-
 Earlybird and the base models download on first start. macOS will ask for **Microphone**,
 **Accessibility** and **Screen Recording** access.
 
-| Key | |
+| Key (macOS) | |
 |---|---|
 | hold **⌃⌥** | talk while held |
 | **⌃⌥ Space** | listen on / off |
 | **⌃⌥ T** | type a command instead |
 | **Esc Esc** | stop |
+
+### Windows (10 / 11)
+
+```powershell
+git clone https://github.com/VexoaXYZ/opendive
+cd opendive
+uv venv --python 3.12
+# Optional (NVIDIA GPU): install CUDA PyTorch first
+uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu126
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+
+# Verify UI Automation, apps, screenshots, CUDA, and microphone
+.venv\Scripts\python.exe -m fastcu.win.doctor
+
+# Run OpenDive (system tray + floating frosted HUD + Earlybird microphone)
+.venv\Scripts\python.exe -m opendive
+# Or without a microphone (type commands with Ctrl+Alt+T):
+.venv\Scripts\python.exe -m opendive --no-voice
+# Or terminal dry-run REPL:
+.venv\Scripts\python.exe -m fastcu.live --zeroshot
+```
+
+| Key (Windows) | |
+|---|---|
+| hold **Ctrl+Alt** | talk while held |
+| **Ctrl+Alt+Space** | listen on / off |
+| **Ctrl+Alt+T** | type a command instead |
+| **Ctrl+Alt+,** | open tray menu at cursor |
+| **Esc Esc** | stop |
+
+> **The Kinglet weights are not public yet.** They are coming with upstream's write-up on how they
+> post-trained them. Until they land, OpenDive automatically falls back to a built-in local
+> zero-shot matcher (`--zeroshot`, plus `--semantic` for optional MiniLM embeddings) together with
+> Earlybird-29M speech recognition, the app-name fast path, and memory skills so you can run
+> voice & typed commands immediately on Windows and macOS. Once Kinglet weights are available,
+> place them locally or set `FASTCU_WEIGHTS_REPO` and OpenDive uses CUDA on Windows / MPS on macOS.
+
+## Windows port notes
+
+- **Accessibility & App Control (`fastcu/win/`)**: Uses Windows UI Automation (`IUIAutomation` via
+  `comtypes`) mapped to the same neutral AX role tree (`AXButton`, `AXTextField`, `AXWebArea`, etc.)
+  that `fastcu.mac.walk`, `fastcu.mac.convert`, and Kinglet expect. Scans Start Menu `.lnk`
+  shortcuts, Store/UWP packages, Registry App Paths, and built-in Windows apps.
+- **Input & System Actions (`fastcu/live/windows.py`)**: Uses Win32 `SendInput` (tagged with
+  `SYNTHETIC_MARK` so real user input still takes control back), DPI-aware coordinates, in-memory
+  Pillow screenshots, and native Windows system actions (volume, mute, WMI brightness, dark mode,
+  media keys, Snipping Tool, Task View, Show Desktop, Settings, Task Manager, Lock Screen, Sleep,
+  Recycle Bin, Wi-Fi).
+- **Floating HUD & Target Ring (`fastcu/ui/win.py`)**: Native transparent, non-activating floating
+  HUD capsule + click-through target ring rendered with `PySide6` (`QWebEngineView`), system tray
+  icon, Win32 `RegisterHotKey`, and low-level `WH_KEYBOARD_LL` / `WH_MOUSE_LL` hooks.
+- **Speech & ML**: Earlybird-29M runs natively on Windows via PyTorch + `transformers>=5` +
+  `sounddevice` (~12 ms per 80 ms audio step on CPU). CUDA is selected automatically when available.
 
 ## Status
 

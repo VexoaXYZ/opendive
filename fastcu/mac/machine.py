@@ -8,7 +8,10 @@ from __future__ import annotations
 import os
 import platform
 import re
-import resource
+try:
+    import resource
+except ImportError:                   # Windows has no POSIX resource module
+    resource = None
 import subprocess
 import sys
 
@@ -51,8 +54,39 @@ def parse_low_power(text: str) -> bool | None:
 
 def peak_rss_mb() -> float:
     """Peak resident memory of this process. ru_maxrss is bytes on macOS, kilobytes on Linux."""
-    v = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return round(v / (1024 * 1024) if sys.platform == "darwin" else v / 1024, 1)
+    if resource is not None:
+        v = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return round(v / (1024 * 1024) if sys.platform == "darwin" else v / 1024, 1)
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+            pmc = PROCESS_MEMORY_COUNTERS(cb=ctypes.sizeof(PROCESS_MEMORY_COUNTERS))
+            k32 = ctypes.windll.kernel32
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi = ctypes.windll.psapi
+            psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), wintypes.DWORD]
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+            h = k32.GetCurrentProcess()
+            if psapi.GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb):
+                return round(pmc.PeakWorkingSetSize / (1024 * 1024), 1)
+        except Exception:
+            pass
+    return 0.0
 
 
 def _to_int(v) -> int | None:
@@ -112,6 +146,30 @@ def machine_facts(with_torch: bool = True) -> dict:
         })
         facts.update(parse_pmset_batt(_run(["/usr/bin/pmset", "-g", "batt"])))
         facts["low_power_mode"] = parse_low_power(_run(["/usr/bin/pmset", "-g"]))
+    elif sys.platform == "win32":
+        try:
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+            ms = MEMORYSTATUSEX(dwLength=ctypes.sizeof(MEMORYSTATUSEX))
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)):
+                facts["memory_gb"] = round(ms.ullTotalPhys / 2**30, 1)
+            else:
+                facts["memory_gb"] = None
+        except Exception:
+            facts["memory_gb"] = None
+        facts["chip"] = platform.processor() or None
     else:
         try:
             with open("/proc/meminfo") as f:

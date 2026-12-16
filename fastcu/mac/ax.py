@@ -277,12 +277,16 @@ def app_matches(info: dict | None, wanted: str) -> bool:
     """Does a running-app record match a name the user typed? (name, bundle id or path)"""
     if not info or not wanted:
         return False
-    w = wanted.strip().rstrip("/").rsplit("/", 1)[-1].casefold()     # a path counts by its last part
-    if w.endswith(".app"):
-        w = w[:-4]
-    base = (info.get("path") or "").rstrip("/").rsplit("/", 1)[-1]
-    if base.casefold().endswith(".app"):
-        base = base[:-4]
+    w = os.path.basename(wanted.strip().rstrip("/\\")).casefold()     # a path counts by its last part
+    for ext in (".app", ".exe", ".lnk"):
+        if w.endswith(ext):
+            w = w[:-len(ext)]
+            break
+    base = os.path.basename((info.get("path") or "").rstrip("/\\"))
+    for ext in (".app", ".exe", ".lnk"):
+        if base.casefold().endswith(ext):
+            base = base[:-len(ext)]
+            break
     return w in {(info.get("name") or "").casefold(), (info.get("bundle_id") or "").casefold(),
                  base.casefold()} - {""}
 

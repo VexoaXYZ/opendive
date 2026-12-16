@@ -21,6 +21,7 @@ not allowed to act on their own or to start typing (`holding`).
 """
 from __future__ import annotations
 
+import os
 import re
 import urllib.parse
 from dataclasses import dataclass
@@ -247,7 +248,7 @@ def _folder(toks) -> Skill | None:
         from .live.hands import find_folder          # (hands imports this module)
         path = find_folder(" ".join(name))
         if path is not None:
-            show = path.rstrip("/").rsplit("/", 1)[-1]
+            show = os.path.basename(path.rstrip("/\\"))
             return Skill("folder", True, path, " ".join(name), f"open the folder {path} in Finder",
                          (f"Open the {show} folder", f"Opened the {show} folder"))
     return None
@@ -417,7 +418,26 @@ def rewrite_heard(hyp):
 
 
 def default_browser_name() -> str | None:
-    """This Mac's default browser (the app's name as Finder shows it), or None when it cannot be read."""
+    """This computer's default browser (the app's name), or None when it cannot be read."""
+    import sys
+    if sys.platform == "win32":
+        try:
+            import winreg
+            from .win.apps import friendly_exe_name
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice",
+            ) as k:
+                prog_id, _ = winreg.QueryValueEx(k, "ProgId")
+            with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, rf"{prog_id}\shell\open\command") as k:
+                cmd, _ = winreg.QueryValueEx(k, "")
+            m = re.search(r'"([^"]+\.exe)"|([^\s"]+\.exe)', str(cmd), re.I)
+            if m:
+                exe = m.group(1) or m.group(2)
+                return friendly_exe_name(exe)
+        except Exception:
+            return None
+        return None
     try:
         from AppKit import NSWorkspace
         from Foundation import NSURL

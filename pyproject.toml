@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "opendive"
 version = "0.1.0"
-description = "Talk to your Mac. It acts while you're still talking. Open source, fully local."
+description = "Talk to your computer. It acts while you're still talking. Open source, fully local (macOS & Windows)."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

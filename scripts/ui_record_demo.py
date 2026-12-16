@@ -388,8 +388,8 @@ def record(sc: Scenario) -> dict:
             clock.advance(GAP_S)
         tr.set_listening(False)
         clock.advance(1.0)
-        log = [o.replace(tmp, FAKE_APPS) for o in out]
-        events = json.loads(json.dumps(events).replace(json.dumps(tmp)[1:-1], FAKE_APPS))
+        log = [o.replace(tmp, FAKE_APPS).replace(FAKE_APPS + "\\", FAKE_APPS + "/") for o in out]
+        events = json.loads(json.dumps(events).replace(json.dumps(tmp)[1:-1], FAKE_APPS).replace(FAKE_APPS + "\\\\", FAKE_APPS + "/"))
     return {"v": 1, "name": sc.name, "short": sc.short, "title": sc.title, "blurb": sc.blurb, "mode": sc.mode, "wps": WPS,
             "lines": [ln.text for ln in sc.lines], "duration": round(clock() - tr.t0, 3),
             "recorded": "fastcu.live.session + WhenbigPolicy + Hands on the simulated Mac, scripted model "

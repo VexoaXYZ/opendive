@@ -70,6 +70,19 @@ BY_APP = {
 }
 
 
+WIN_APP_ALIASES = {
+    "File Explorer": "Finder",
+    "Explorer": "Finder",
+    "Notepad": "TextEdit",
+    "Sticky Notes": "Notes",
+    "Windows Terminal": "Terminal",
+    "PowerShell": "Terminal",
+    "Command Prompt": "Terminal",
+    "Settings": "System Settings",
+}
+
+
 def overlay(front_app: str) -> list[tuple]:
     """The route entries offered on a screen whose front app is `front_app`."""
-    return list(GLOBAL) + list(BY_APP.get(front_app, []))
+    app_key = WIN_APP_ALIASES.get(front_app, front_app)
+    return list(GLOBAL) + list(BY_APP.get(app_key, []))

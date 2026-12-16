@@ -185,6 +185,73 @@ class Seer:
         return look
 
 
+class WinSeer:
+    """Windows equivalent of Seer: grabs an app window in memory (Win32 PrintWindow / ImageGrab)
+    and finds Spotify's green Play discs & white player bar disc with pure numpy."""
+
+    def __init__(self):
+        import numpy
+        from PIL import ImageGrab  # noqa: F401
+        self.np = numpy
+
+    def allowed(self) -> bool:
+        return True
+
+    def window(self, pid):
+        import ctypes
+        from ctypes import wintypes
+        from ..win.uia import _is_regular_window, _window_pid, set_dpi_aware
+        set_dpi_aware()
+        u32 = ctypes.windll.user32
+        best = None
+        WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def cb(hwnd, _):
+            nonlocal best
+            if not _is_regular_window(hwnd) or _window_pid(hwnd) != int(pid):
+                return True
+            rect = wintypes.RECT()
+            if not u32.GetWindowRect(hwnd, ctypes.byref(rect)):
+                return True
+            w, h = float(rect.right - rect.left), float(rect.bottom - rect.top)
+            if w < 200 or h < 200:
+                return True
+            fr = (float(rect.left), float(rect.top), w, h)
+            area = w * h
+            if best is None or area > best[0]:
+                best = (area, int(hwnd), fr)
+            return True
+
+        u32.EnumWindows(WNDENUMPROC(cb), 0)
+        return (best[1], best[2]) if best else None
+
+    def grab_pixels(self, hwnd: int, frame):
+        from PIL import ImageGrab
+        x, y, w, h = frame
+        bbox = (int(x), int(y), int(x + w), int(y + h))
+        img = ImageGrab.grab(bbox=bbox, all_screens=True).convert("RGBA")
+        arr = self.np.asarray(img, dtype=self.np.uint8)
+        # RGBA -> BGRA to match Quartz layout expected by find_discs / panel_right
+        return arr[..., [2, 1, 0, 3]]
+
+    def look(self, pid, accurate: bool = False, discs: bool = True) -> Look | None:
+        t = time.perf_counter()
+        win = self.window(pid)
+        if win is None:
+            return None
+        px = self.grab_pixels(win[0], win[1])
+        if px is None or px.shape[1] < 8 or px.shape[0] < 8:
+            return None
+        look = Look(win[1], [])
+        if discs:
+            scale = max(1, int(round(px.shape[1] / max(win[1][2], 1.0))))
+            look.small = px[::scale, ::scale, :3]
+            look.discs = find_discs(px, win[1])
+            look.player = spotify_player(find_discs(px, win[1], white=True, last_pt=SPOTIFY_BAR_PT), win[1])
+        look.ms = round((time.perf_counter() - t) * 1000, 1)
+        return look
+
+
 # ------------------------------------------------------------------------------------------- what was seen
 DISC_MIN_PT, DISC_MAX_PT = 24.0, 76.0
 

@@ -177,7 +177,8 @@ class WavInput:
 
 HEADSET_WORDS = ("airpods", "beats", "hands-free", "handsfree", "headset", "headphone", "earbuds", "buds", "bose",
                  "jabra", "sony w", "bluetooth")
-BUILTIN_WORDS = ("macbook", "built-in", "builtin", "imac", "studio display")
+BUILTIN_WORDS = ("macbook", "built-in", "builtin", "imac", "studio display",
+                 "microphone array", "realtek", "internal", "intel smart sound")
 
 
 def pick_input(devices, default) -> tuple[int | None, str]:
@@ -719,6 +720,9 @@ class Listener:
 def default_save_dir() -> str:
     if sys.platform == "darwin":
         return os.path.expanduser("~/Library/Application Support/OpenDive/recordings")
+    if sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser(r"~\AppData\Local")
+        return os.path.join(base, "OpenDive", "recordings")
     return os.path.expanduser("~/.local/share/fastcu/recordings")
 
 

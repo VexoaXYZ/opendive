@@ -382,16 +382,29 @@ def main(argv=None) -> int:
     if args.app and args.tour:
         print("use --app or --tour, not both", file=sys.stderr)
         return 1
-    from .ax import MacReader, MacUnavailable, ActivationError
-    try:
-        reader = MacReader(message_timeout=args.ax_timeout, batch=not args.no_batch)
-    except MacUnavailable as e:
-        print(f"cannot capture: {e}", file=sys.stderr)
-        return P.EXIT_NOT_MAC
-    if not reader.trusted():
-        reader.prompt_trust()
-        print(P.accessibility_help(), file=sys.stderr)
-        return P.EXIT_ACCESSIBILITY
+    if sys.platform == "win32":
+        from ..win.apps import scan_apps_win
+        from ..win.tabs import fetch_all_tabs_win
+        from ..win.uia import WinReader, WinUnavailable
+        from .ax import ActivationError
+        try:
+            reader = WinReader(message_timeout=args.ax_timeout, batch=not args.no_batch)
+        except WinUnavailable as e:
+            print(f"cannot capture: {e}", file=sys.stderr)
+            return P.EXIT_NOT_MAC
+        win_apps, win_tabs = scan_apps_win, fetch_all_tabs_win
+    else:
+        from .ax import MacReader, MacUnavailable, ActivationError
+        try:
+            reader = MacReader(message_timeout=args.ax_timeout, batch=not args.no_batch)
+        except MacUnavailable as e:
+            print(f"cannot capture: {e}", file=sys.stderr)
+            return P.EXIT_NOT_MAC
+        if not reader.trusted():
+            reader.prompt_trust()
+            print(P.accessibility_help(), file=sys.stderr)
+            return P.EXIT_ACCESSIBILITY
+        win_apps, win_tabs = None, None
 
     opts = Options(keep_disabled=args.keep_disabled, max_elements=args.max_elements,
                    tabs=not args.no_tabs, tab_timeout=args.tab_timeout,
@@ -407,7 +420,7 @@ def main(argv=None) -> int:
 
     # Check the Automation permission before touching anything, so a missing one is
     # reported up front and no half-empty capture is written.
-    if opts.tabs:
+    if opts.tabs and sys.platform != "win32":
         _, problems = tabs_mod.fetch_all_tabs(reader.running_apps(), timeout=opts.tab_timeout)
         for p in problems:
             if p["kind"] in ("automation_denied", "timeout"):
@@ -429,7 +442,7 @@ def main(argv=None) -> int:
             if target:
                 reader.activate(target, launch=not args.no_launch, settle=args.settle)
                 activated = True
-            cap = capture_once(reader, opts, taken_ids=taken)
+            cap = capture_once(reader, opts, taken_ids=taken, app_scanner=win_apps, tab_fetcher=win_tabs)
         except ActivationError as e:
             print(f"skipped {target!r}: {e}", file=sys.stderr)
             failed += 1

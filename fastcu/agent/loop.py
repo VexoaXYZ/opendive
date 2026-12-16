@@ -96,6 +96,11 @@ another way around it.
 - When the request is done, reply with one short sentence saying what you did. If you cannot do it, say so in \
 one sentence and stop."""
 
+SYSTEM_WIN = SYSTEM.replace("Mac (macOS)", "Windows PC (Windows)").replace(
+    "Keys are macOS keys: cmd, opt, ctrl, shift (for example cmd+c, cmd+shift+t, return, escape, tab).",
+    "Keys are Windows keys: ctrl, alt, shift, win (for example ctrl+c, ctrl+shift+t, return, escape, tab).",
+)
+
 HALT_TEXT = "Not executed: an earlier computer action in this turn failed."
 
 # key names the model may use -> fastcu.live.macos KEYCODES names
@@ -337,8 +342,9 @@ class Agent:
 
     def _call(self, messages):
         t = self.clock()
+        sys_prompt = SYSTEM_WIN if getattr(self.ops, "platform", "darwin") == "win32" else SYSTEM
         resp = self.client.messages.create(
-            model=self.model, max_tokens=MAX_TOKENS, system=SYSTEM, tools=TOOLS, messages=messages,
+            model=self.model, max_tokens=MAX_TOKENS, system=sys_prompt, tools=TOOLS, messages=messages,
             output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"},
             timeout=max(10.0, self._left()))
         u = _get(resp, "usage")
